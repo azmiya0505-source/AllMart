@@ -1,0 +1,166 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens from DESIGN.md (light theme only for MVP per D-C).
+ * Default palette, type scale, radii, breakpoints, and shadows are reset so only documented tokens are used.
+ */
+@theme static {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentcolor;
+
+  /* Neutrals (warm) */
+  --color-page: #faf8f5;
+  --color-surface: #ffffff;
+  --color-subtle: #f3f0eb;
+  --color-border: #e3ded6;
+  --color-border-strong: #8a8379;
+  --color-ink: #1c1a17;
+  --color-muted: #5e5850;
+  --color-disabled: #8a8379;
+  --color-on-primary: #ffffff;
+
+  /* Brand */
+  --color-primary: #0b6b63;
+  --color-primary-hover: #095750;
+  --color-primary-subtle: #e3f1ef;
+
+  /* Semantic */
+  --color-success: #1f7a3d;
+  --color-success-subtle: #e6f4ea;
+  --color-warning: #8a5a00;
+  --color-warning-subtle: #fff4db;
+  --color-error: #b42318;
+  --color-error-subtle: #fdecea;
+  --color-info: #1d5f9e;
+  --color-info-subtle: #e6f0fa;
+  --color-deal: #b45309;
+  --color-deal-subtle: #fdf0e1;
+
+  /* Typography: Noto Sans with system fallback */
+  --font-sans:
+    'Noto Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  --font-weight-*: initial;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+
+  --text-*: initial;
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.25rem;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2rem;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.75rem;
+  --text-h3: 1rem;
+  --text-h3--line-height: 1.5rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-price-lg: 1.5rem;
+  --text-price-lg--line-height: 2rem;
+
+  /* Shape and elevation */
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-elev-1: 0 1px 2px rgb(28 26 23 / 0.08), 0 2px 8px rgb(28 26 23 / 0.08);
+  --shadow-elev-2: 0 8px 24px rgb(28 26 23 / 0.16);
+
+  /* Breakpoints: mobile is default (0-599px) */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 600px;
+  --breakpoint-desktop: 1024px;
+  --breakpoint-wide: 1440px;
+
+  /* Layout widths */
+  --container-page: 80rem;
+  --container-reading: 45rem;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --text-display: 2.25rem;
+    --text-display--line-height: 2.75rem;
+    --text-h1: 1.875rem;
+    --text-h1--line-height: 2.375rem;
+    --text-h2: 1.5rem;
+    --text-h2--line-height: 2rem;
+    --text-h3: 1.125rem;
+    --text-h3--line-height: 1.625rem;
+    --text-price-lg: 1.75rem;
+    --text-price-lg--line-height: 2.25rem;
+  }
+}
+
+/* Z-Layers (DESIGN.md Section 6.4) */
+@utility z-header {
+  z-index: 10;
+}
+@utility z-action-bar {
+  z-index: 20;
+}
+@utility z-dropdown {
+  z-index: 30;
+}
+@utility z-backdrop {
+  z-index: 40;
+}
+@utility z-overlay {
+  z-index: 50;
+}
+@utility z-toast {
+  z-index: 60;
+}
+
+/* Hide default scrollbars on horizontally scrollable nav strips while keeping scroll functional */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer base {
+  html {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: var(--font-weight-regular);
+  }
+
+  /* 2px solid focus ring in text-primary with 2px offset (DESIGN.md Section 14) */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
