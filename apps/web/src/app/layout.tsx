@@ -3,9 +3,8 @@ import type { ReactNode } from 'react';
 import '@fontsource/noto-sans/latin-400.css';
 import '@fontsource/noto-sans/latin-500.css';
 import '@fontsource/noto-sans/latin-700.css';
-import { AuthPreviewProvider } from '../components/layout/auth-preview-context';
+import { AuthPreviewProvider, Header } from '../components/header';
 import { Container } from '../components/layout/container';
-import { Header } from '../components/layout/header';
 import { en } from '../messages/en';
 import '../styles/globals.css';
 
