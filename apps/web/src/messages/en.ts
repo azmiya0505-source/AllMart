@@ -77,6 +77,43 @@ export const en = {
     scrollHelperText:
       'Scroll down to test the sticky header behavior and the subtle elev-1 shadow transition.',
   },
+  footer: {
+    landmarkLabel: 'Site footer',
+    tagline: 'Type it. List it. Sell it.',
+    socialNavLabel: 'AllMart social media',
+    groups: {
+      marketplace: 'Marketplace',
+      popularCategories: 'Popular Categories',
+      helpAndSupport: 'Help & Support',
+      company: 'Company',
+    },
+    links: {
+      browseCategories: 'Browse Categories',
+      postAnItem: 'Post an item',
+      search: 'Search',
+      favourites: 'Favourites',
+      messages: 'Messages',
+      helpCentre: 'Help Centre',
+      safetyTips: 'Safety Tips',
+      howItWorks: 'How it works',
+      contactUs: 'Contact Us',
+      reportProblem: 'Report a problem',
+      aboutAllMart: 'About AllMart',
+      careers: 'Careers',
+      blog: 'Blog',
+      termsOfUse: 'Terms of Use',
+      privacyPolicy: 'Privacy Policy',
+      cookiePolicy: 'Cookie Policy',
+      termsShort: 'Terms',
+      privacyShort: 'Privacy',
+      sitemap: 'Sitemap',
+    },
+    copyrightSuffix: 'AllMart. All rights reserved.',
+    legalNavLabel: 'Legal and sitemap links',
+    madeInIndia: 'Made in India 🇮🇳',
+    languageLabel: 'Select language',
+    languageEnglish: 'English',
+  },
 } as const;
 
 export type Messages = typeof en;

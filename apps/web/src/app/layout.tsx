@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import '@fontsource/noto-sans/latin-400.css';
 import '@fontsource/noto-sans/latin-500.css';
 import '@fontsource/noto-sans/latin-700.css';
+import { Footer } from '../components/footer';
 import { AuthPreviewProvider, Header } from '../components/header';
 import { Container } from '../components/layout/container';
 import { en } from '../messages/en';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Minimal root layout rendering ONLY the Header and page slot (no footer per task scope).
+ * Root layout rendering the sticky Header, page content container, and bottom-anchored Footer.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main-content" tabIndex={-1} className="flex-1 py-6">
             <Container>{children}</Container>
           </main>
+          <Footer />
         </AuthPreviewProvider>
       </body>
     </html>
