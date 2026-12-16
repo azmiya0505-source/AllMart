@@ -1,15 +1,19 @@
-import { HEADER_CATEGORIES } from './mock-header-data';
-import { en } from '../messages/en';
+import type { AppMessages } from '../messages/en';
+import { HEADER_CATEGORIES, type CategoryMessageKey } from './mock-header-data';
 
-export interface FooterLink {
-  readonly label: string;
-  readonly href: string;
-}
+export type FooterGroupKey = keyof AppMessages['footer']['groups'];
+export type FooterLinkKey = keyof AppMessages['footer']['links'];
+export type FooterSocialAriaKey =
+  'socialInstagram' | 'socialX' | 'socialFacebook' | 'socialYouTube' | 'socialLinkedIn';
 
-export interface FooterLinkGroup {
+export type FooterGroupItem =
+  | { readonly kind: 'link'; readonly labelKey: FooterLinkKey; readonly href: string }
+  | { readonly kind: 'category'; readonly slug: CategoryMessageKey; readonly href: string };
+
+export interface FooterLinkGroupConfig {
   readonly id: string;
-  readonly heading: string;
-  readonly links: readonly FooterLink[];
+  readonly headingKey: FooterGroupKey;
+  readonly items: readonly FooterGroupItem[];
 }
 
 export type SocialPlatform = 'instagram' | 'x' | 'facebook' | 'youtube' | 'linkedin';
@@ -17,16 +21,16 @@ export type SocialPlatform = 'instagram' | 'x' | 'facebook' | 'youtube' | 'linke
 export interface FooterSocialLink {
   readonly platform: SocialPlatform;
   readonly label: string;
-  readonly ariaLabel: string;
+  readonly ariaKey: FooterSocialAriaKey;
   readonly href: string;
 }
 
-export interface FooterLanguageOption {
-  readonly code: string;
-  readonly label: string;
+export interface FooterLegalLink {
+  readonly labelKey: FooterLinkKey;
+  readonly href: string;
 }
 
-const POPULAR_CATEGORY_SLUGS: readonly string[] = [
+const POPULAR_CATEGORY_SLUGS: readonly CategoryMessageKey[] = [
   'mobiles',
   'electronics-appliances',
   'computers-laptops',
@@ -37,50 +41,50 @@ const POPULAR_CATEGORY_SLUGS: readonly string[] = [
   'properties',
 ];
 
-// Reuse the exact category labels and URLs defined for the header so navigation stays consistent.
-const popularCategoryLinks: readonly FooterLink[] = POPULAR_CATEGORY_SLUGS.flatMap((slug) => {
+// Reuse the exact category keys and URLs defined for the header so navigation stays consistent across locales.
+const popularCategoryItems: readonly FooterGroupItem[] = POPULAR_CATEGORY_SLUGS.flatMap((slug) => {
   const match = HEADER_CATEGORIES.find((category) => category.slug === slug);
-  return match !== undefined ? [{ label: match.label, href: match.href }] : [];
+  return match !== undefined ? [{ kind: 'category', slug: match.slug, href: match.href }] : [];
 });
 
-export const FOOTER_LINK_GROUPS: readonly FooterLinkGroup[] = [
+export const FOOTER_LINK_GROUPS: readonly FooterLinkGroupConfig[] = [
   {
     id: 'marketplace',
-    heading: en.footer.groups.marketplace,
-    links: [
-      { label: en.footer.links.browseCategories, href: '/search' },
-      { label: en.footer.links.postAnItem, href: '/sell' },
-      { label: en.footer.links.search, href: '/search' },
-      { label: en.footer.links.favourites, href: '/favourites' },
-      { label: en.footer.links.messages, href: '/messages' },
+    headingKey: 'marketplace',
+    items: [
+      { kind: 'link', labelKey: 'browseCategories', href: '/search' },
+      { kind: 'link', labelKey: 'postAnItem', href: '/sell' },
+      { kind: 'link', labelKey: 'search', href: '/search' },
+      { kind: 'link', labelKey: 'favourites', href: '/favourites' },
+      { kind: 'link', labelKey: 'messages', href: '/messages' },
     ],
   },
   {
     id: 'popular-categories',
-    heading: en.footer.groups.popularCategories,
-    links: popularCategoryLinks,
+    headingKey: 'popularCategories',
+    items: popularCategoryItems,
   },
   {
     id: 'help-support',
-    heading: en.footer.groups.helpAndSupport,
-    links: [
-      { label: en.footer.links.helpCentre, href: '/help' },
-      { label: en.footer.links.safetyTips, href: '/safety' },
-      { label: en.footer.links.howItWorks, href: '/how-it-works' },
-      { label: en.footer.links.contactUs, href: '/contact' },
-      { label: en.footer.links.reportProblem, href: '/report-problem' },
+    headingKey: 'helpAndSupport',
+    items: [
+      { kind: 'link', labelKey: 'helpCentre', href: '/help' },
+      { kind: 'link', labelKey: 'safetyTips', href: '/safety' },
+      { kind: 'link', labelKey: 'howItWorks', href: '/how-it-works' },
+      { kind: 'link', labelKey: 'contactUs', href: '/contact' },
+      { kind: 'link', labelKey: 'reportProblem', href: '/report-problem' },
     ],
   },
   {
     id: 'company',
-    heading: en.footer.groups.company,
-    links: [
-      { label: en.footer.links.aboutAllMart, href: '/about' },
-      { label: en.footer.links.careers, href: '/careers' },
-      { label: en.footer.links.blog, href: '/blog' },
-      { label: en.footer.links.termsOfUse, href: '/terms' },
-      { label: en.footer.links.privacyPolicy, href: '/privacy' },
-      { label: en.footer.links.cookiePolicy, href: '/cookies' },
+    headingKey: 'company',
+    items: [
+      { kind: 'link', labelKey: 'aboutAllMart', href: '/about' },
+      { kind: 'link', labelKey: 'careers', href: '/careers' },
+      { kind: 'link', labelKey: 'blog', href: '/blog' },
+      { kind: 'link', labelKey: 'termsOfUse', href: '/terms' },
+      { kind: 'link', labelKey: 'privacyPolicy', href: '/privacy' },
+      { kind: 'link', labelKey: 'cookiePolicy', href: '/cookies' },
     ],
   },
 ];
@@ -89,41 +93,37 @@ export const FOOTER_SOCIAL_LINKS: readonly FooterSocialLink[] = [
   {
     platform: 'instagram',
     label: 'Instagram',
-    ariaLabel: 'AllMart on Instagram',
+    ariaKey: 'socialInstagram',
     href: 'https://www.instagram.com',
   },
   {
     platform: 'x',
     label: 'X',
-    ariaLabel: 'AllMart on X (Twitter)',
+    ariaKey: 'socialX',
     href: 'https://x.com',
   },
   {
     platform: 'facebook',
     label: 'Facebook',
-    ariaLabel: 'AllMart on Facebook',
+    ariaKey: 'socialFacebook',
     href: 'https://www.facebook.com',
   },
   {
     platform: 'youtube',
     label: 'YouTube',
-    ariaLabel: 'AllMart on YouTube',
+    ariaKey: 'socialYouTube',
     href: 'https://www.youtube.com',
   },
   {
     platform: 'linkedin',
     label: 'LinkedIn',
-    ariaLabel: 'AllMart on LinkedIn',
+    ariaKey: 'socialLinkedIn',
     href: 'https://www.linkedin.com',
   },
 ];
 
-export const FOOTER_LEGAL_LINKS: readonly FooterLink[] = [
-  { label: en.footer.links.termsShort, href: '/terms' },
-  { label: en.footer.links.privacyShort, href: '/privacy' },
-  { label: en.footer.links.sitemap, href: '/sitemap' },
-];
-
-export const FOOTER_LANGUAGES: readonly FooterLanguageOption[] = [
-  { code: 'en', label: en.footer.languageEnglish },
+export const FOOTER_LEGAL_LINKS: readonly FooterLegalLink[] = [
+  { labelKey: 'termsShort', href: '/terms' },
+  { labelKey: 'privacyShort', href: '/privacy' },
+  { labelKey: 'sitemap', href: '/sitemap' },
 ];

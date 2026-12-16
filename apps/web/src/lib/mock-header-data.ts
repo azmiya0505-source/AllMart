@@ -1,16 +1,21 @@
+import type { AppMessages } from '../messages/en';
+
 /**
  * Mock data for Header UI preview (categories from PRD FR-030, Indian cities, mock user, and notifications).
- * Isolated here so real API hooks can replace it later without touching Header components.
+ * Display labels are resolved through message keys so categories and preset cities stay stable across locales.
  */
 
+export type CategoryMessageKey = keyof AppMessages['categories'];
+export type PresetLocationMessageKey = Exclude<keyof AppMessages['locations'], 'pinPrefix'>;
+
 export interface HeaderCategory {
-  readonly slug: string;
-  readonly label: string;
+  readonly slug: CategoryMessageKey;
   readonly href: string;
 }
 
 export interface IndiaLocationOption {
   readonly id: string;
+  readonly presetKey?: PresetLocationMessageKey;
   readonly city: string;
   readonly state: string;
   readonly pinCode?: string;
@@ -34,46 +39,53 @@ export interface MockUser {
 }
 
 export const HEADER_CATEGORIES: readonly HeaderCategory[] = [
-  { slug: 'all', label: 'All Categories', href: '/search' },
-  { slug: 'mobiles', label: 'Mobiles', href: '/categories/mobiles' },
-  {
-    slug: 'electronics-appliances',
-    label: 'Electronics & Appliances',
-    href: '/categories/electronics-appliances',
-  },
-  {
-    slug: 'computers-laptops',
-    label: 'Computers & Laptops',
-    href: '/categories/computers-laptops',
-  },
-  { slug: 'furniture', label: 'Furniture', href: '/categories/furniture' },
-  { slug: 'fashion', label: 'Fashion', href: '/categories/fashion' },
-  {
-    slug: 'books-sports-hobbies',
-    label: 'Books, Sports & Hobbies',
-    href: '/categories/books-sports-hobbies',
-  },
-  { slug: 'bikes-scooters', label: 'Bikes & Scooters', href: '/categories/bikes-scooters' },
-  { slug: 'cars-vehicles', label: 'Cars & Vehicles', href: '/categories/cars-vehicles' },
-  { slug: 'properties', label: 'Properties', href: '/categories/properties' },
-  { slug: 'jobs', label: 'Jobs', href: '/categories/jobs' },
-  { slug: 'services', label: 'Services', href: '/categories/services' },
-  { slug: 'pets-supplies', label: 'Pets & Supplies', href: '/categories/pets-supplies' },
+  { slug: 'all', href: '/search' },
+  { slug: 'mobiles', href: '/categories/mobiles' },
+  { slug: 'electronics-appliances', href: '/categories/electronics-appliances' },
+  { slug: 'computers-laptops', href: '/categories/computers-laptops' },
+  { slug: 'furniture', href: '/categories/furniture' },
+  { slug: 'fashion', href: '/categories/fashion' },
+  { slug: 'books-sports-hobbies', href: '/categories/books-sports-hobbies' },
+  { slug: 'bikes-scooters', href: '/categories/bikes-scooters' },
+  { slug: 'cars-vehicles', href: '/categories/cars-vehicles' },
+  { slug: 'properties', href: '/categories/properties' },
+  { slug: 'jobs', href: '/categories/jobs' },
+  { slug: 'services', href: '/categories/services' },
+  { slug: 'pets-supplies', href: '/categories/pets-supplies' },
 ];
 
 export const INDIA_PRESET_LOCATIONS: readonly IndiaLocationOption[] = [
-  { id: 'all-india', city: 'All India', state: 'Nationwide' },
-  { id: 'bengaluru', city: 'Bengaluru', state: 'Karnataka', pinCode: '560001' },
-  { id: 'mumbai', city: 'Mumbai', state: 'Maharashtra', pinCode: '400001' },
-  { id: 'delhi-ncr', city: 'New Delhi', state: 'Delhi NCR', pinCode: '110001' },
-  { id: 'hyderabad', city: 'Hyderabad', state: 'Telangana', pinCode: '500001' },
-  { id: 'chennai', city: 'Chennai', state: 'Tamil Nadu', pinCode: '600001' },
-  { id: 'pune', city: 'Pune', state: 'Maharashtra', pinCode: '411001' },
-  { id: 'kolkata', city: 'Kolkata', state: 'West Bengal', pinCode: '700001' },
+  { id: 'all-india', presetKey: 'all-india', city: 'All India', state: 'Nationwide' },
+  {
+    id: 'bengaluru',
+    presetKey: 'bengaluru',
+    city: 'Bengaluru',
+    state: 'Karnataka',
+    pinCode: '560001',
+  },
+  { id: 'mumbai', presetKey: 'mumbai', city: 'Mumbai', state: 'Maharashtra', pinCode: '400001' },
+  {
+    id: 'delhi-ncr',
+    presetKey: 'delhi-ncr',
+    city: 'New Delhi',
+    state: 'Delhi NCR',
+    pinCode: '110001',
+  },
+  {
+    id: 'hyderabad',
+    presetKey: 'hyderabad',
+    city: 'Hyderabad',
+    state: 'Telangana',
+    pinCode: '500001',
+  },
+  { id: 'chennai', presetKey: 'chennai', city: 'Chennai', state: 'Tamil Nadu', pinCode: '600001' },
+  { id: 'pune', presetKey: 'pune', city: 'Pune', state: 'Maharashtra', pinCode: '411001' },
+  { id: 'kolkata', presetKey: 'kolkata', city: 'Kolkata', state: 'West Bengal', pinCode: '700001' },
 ];
 
 export const DEFAULT_LOCATION: IndiaLocationOption = {
   id: 'bengaluru',
+  presetKey: 'bengaluru',
   city: 'Bengaluru',
   state: 'Karnataka',
   pinCode: '560001',

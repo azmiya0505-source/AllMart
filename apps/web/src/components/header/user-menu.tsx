@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown, LayoutList, LogOut, Package, ShieldCheck, User } from 'lucide-react';
 import type { MockUser } from '../../lib/mock-header-data';
-import { en } from '../../messages/en';
 
 export interface UserMenuProps {
   isLoggedIn: boolean;
@@ -17,13 +17,15 @@ export interface UserMenuProps {
  * and an accessible Radix avatar dropdown menu when logged in.
  */
 export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
+  const tHeader = useTranslations('header');
+
   if (!isLoggedIn || user === null) {
     return (
       <Link
         href="/login"
-        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-border-strong bg-surface px-3.5 text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle active:bg-subtle"
+        className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-border-strong bg-surface px-3 text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle active:bg-subtle desktop:px-3.5"
       >
-        {en.header.loginSignUp}
+        {tHeader('loginSignUp')}
       </Link>
     );
   }
@@ -33,7 +35,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
       <DropdownMenu.Trigger asChild>
         <button
           type="button"
-          aria-label={`${en.header.accountMenuLabel}: ${user.name}`}
+          aria-label={tHeader('accountTriggerAria', { name: user.name })}
           className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border border-border bg-surface px-2 py-1 text-body-sm font-medium text-ink transition-colors duration-150 hover:border-border-strong hover:bg-subtle active:bg-subtle"
         >
           <span
@@ -60,7 +62,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
               {user.isVerified && (
                 <ShieldCheck
                   className="size-3.5 text-success"
-                  aria-label={en.header.verifiedAccountLabel}
+                  aria-label={tHeader('verifiedAccountLabel')}
                 />
               )}
             </p>
@@ -73,7 +75,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
                 className="flex min-h-11 items-center gap-2.5 rounded-md px-3 text-body-sm text-ink transition-colors duration-150 hover:bg-subtle focus:bg-subtle focus:outline-none"
               >
                 <LayoutList className="size-4 text-muted" aria-hidden="true" />
-                <span>{en.header.myListings}</span>
+                <span>{tHeader('myListings')}</span>
               </Link>
             </DropdownMenu.Item>
 
@@ -83,7 +85,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
                 className="flex min-h-11 items-center gap-2.5 rounded-md px-3 text-body-sm text-ink transition-colors duration-150 hover:bg-subtle focus:bg-subtle focus:outline-none"
               >
                 <Package className="size-4 text-muted" aria-hidden="true" />
-                <span>{en.header.myOrders}</span>
+                <span>{tHeader('myOrders')}</span>
               </Link>
             </DropdownMenu.Item>
 
@@ -93,7 +95,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
                 className="flex min-h-11 items-center gap-2.5 rounded-md px-3 text-body-sm text-ink transition-colors duration-150 hover:bg-subtle focus:bg-subtle focus:outline-none"
               >
                 <User className="size-4 text-muted" aria-hidden="true" />
-                <span>{en.header.profile}</span>
+                <span>{tHeader('profile')}</span>
               </Link>
             </DropdownMenu.Item>
           </div>
@@ -107,7 +109,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
               className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 text-left text-body-sm font-medium text-error transition-colors duration-150 hover:bg-error-subtle focus:bg-error-subtle focus:outline-none"
             >
               <LogOut className="size-4" aria-hidden="true" />
-              <span>{en.header.logout}</span>
+              <span>{tHeader('logout')}</span>
             </button>
           </DropdownMenu.Item>
         </DropdownMenu.Content>

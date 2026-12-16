@@ -3,12 +3,13 @@
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/cn';
-import type { FooterLinkGroup as FooterLinkGroupData } from '../../lib/footer-data';
+import type { FooterLinkGroupConfig } from '../../lib/footer-data';
 
 export interface FooterLinkGroupProps {
-  group: FooterLinkGroupData;
+  group: FooterLinkGroupConfig;
   className?: string;
 }
 
@@ -17,8 +18,12 @@ export interface FooterLinkGroupProps {
  */
 export function FooterLinkGroup({ group, className }: FooterLinkGroupProps) {
   const pathname = usePathname();
+  const tFooter = useTranslations('footer');
+  const tCategories = useTranslations('categories');
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
+
+  const heading = tFooter(`groups.${group.headingKey}`);
 
   return (
     <div className={cn('border-t border-border pt-2 tablet:border-t-0 tablet:pt-0', className)}>
@@ -30,7 +35,7 @@ export function FooterLinkGroup({ group, className }: FooterLinkGroupProps) {
         aria-controls={panelId}
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md py-1 text-left text-body-sm font-bold text-ink transition-colors duration-150 hover:text-primary tablet:hidden"
       >
-        <span>{group.heading}</span>
+        <span>{heading}</span>
         <ChevronDown
           aria-hidden="true"
           className={cn(
@@ -41,22 +46,27 @@ export function FooterLinkGroup({ group, className }: FooterLinkGroupProps) {
       </button>
 
       {/* Tablet & desktop static column heading */}
-      <h2 className="hidden text-body-sm font-bold text-ink tablet:mb-3 tablet:block">
-        {group.heading}
-      </h2>
+      <h2 className="hidden text-body-sm font-bold text-ink tablet:mb-3 tablet:block">{heading}</h2>
 
       <nav
         id={panelId}
-        aria-label={group.heading}
+        aria-label={heading}
         className={cn('pb-2 tablet:block tablet:pb-0', isOpen ? 'block' : 'hidden')}
       >
         <ul className="flex flex-col gap-0.5">
-          {group.links.map((link) => {
-            const isActive = pathname === link.href;
+          {group.items.map((item) => {
+            const label =
+              item.kind === 'category' ? tCategories(item.slug) : tFooter(`links.${item.labelKey}`);
+            const itemKey =
+              item.kind === 'category'
+                ? `${group.id}-${item.slug}`
+                : `${group.id}-${item.labelKey}`;
+            const isActive = pathname === item.href;
+
             return (
-              <li key={`${group.id}-${link.label}`}>
+              <li key={itemKey}>
                 <Link
-                  href={link.href}
+                  href={item.href}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'inline-flex min-h-11 w-full items-center rounded-sm text-body-sm transition-colors duration-150 desktop:min-h-9',
@@ -65,7 +75,7 @@ export function FooterLinkGroup({ group, className }: FooterLinkGroupProps) {
                       : 'text-muted hover:text-primary hover:underline hover:underline-offset-4',
                   )}
                 >
-                  {link.label}
+                  {label}
                 </Link>
               </li>
             );

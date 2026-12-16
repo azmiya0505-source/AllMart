@@ -1,6 +1,6 @@
+import { getTranslations } from 'next-intl/server';
 import { cn } from '../../lib/cn';
 import { FOOTER_SOCIAL_LINKS, type SocialPlatform } from '../../lib/footer-data';
-import { en } from '../../messages/en';
 
 export interface SocialLinksProps {
   className?: string;
@@ -85,9 +85,11 @@ function SocialIcon({ platform }: { platform: SocialPlatform }) {
 /**
  * Accessible social icon links with 44x44px hit targets and 8px spacing.
  */
-export function SocialLinks({ className }: SocialLinksProps) {
+export async function SocialLinks({ className }: SocialLinksProps) {
+  const tFooter = await getTranslations('footer');
+
   return (
-    <nav aria-label={en.footer.socialNavLabel} className={className}>
+    <nav aria-label={tFooter('socialNavLabel')} className={className}>
       <ul className="flex flex-wrap items-center gap-2">
         {FOOTER_SOCIAL_LINKS.map((item) => (
           <li key={item.platform}>
@@ -95,7 +97,7 @@ export function SocialLinks({ className }: SocialLinksProps) {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={item.ariaLabel}
+              aria-label={tFooter(item.ariaKey)}
               title={item.label}
               className={cn(
                 'inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors duration-150',

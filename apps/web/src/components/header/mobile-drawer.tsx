@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   Bell,
@@ -23,7 +24,7 @@ import {
   type IndiaLocationOption,
   type MockUser,
 } from '../../lib/mock-header-data';
-import { en } from '../../messages/en';
+import { LanguageSwitcher } from '../layout/language-switcher';
 import { BrandLogo } from './brand-logo';
 import { LocationSelector } from './location-selector';
 
@@ -52,16 +53,19 @@ export function MobileDrawer({
   onLogout,
 }: MobileDrawerProps) {
   const pathname = usePathname();
+  const tHeader = useTranslations('header');
+  const tCategories = useTranslations('categories');
   const [isOpen, setIsOpen] = useState(false);
 
   const closeDrawer = () => setIsOpen(false);
+  const badgeCap = tHeader('unreadBadgeCap');
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
       <Dialog.Trigger asChild>
         <button
           type="button"
-          aria-label={en.header.mobileMenuOpen}
+          aria-label={tHeader('mobileMenuOpen')}
           aria-expanded={isOpen}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-ink transition-colors duration-150 hover:bg-subtle active:bg-subtle tablet:hidden"
         >
@@ -76,12 +80,12 @@ export function MobileDrawer({
           className="fixed inset-y-0 left-0 z-overlay flex w-[85vw] max-w-80 flex-col border-r border-border bg-surface shadow-elev-2 tablet:hidden"
         >
           <div className="flex min-h-14 items-center justify-between border-b border-border px-4">
-            <Dialog.Title className="sr-only">{en.header.mobileMenuTitle}</Dialog.Title>
+            <Dialog.Title className="sr-only">{tHeader('mobileMenuTitle')}</Dialog.Title>
             <BrandLogo onClick={closeDrawer} />
             <Dialog.Close asChild>
               <button
                 type="button"
-                aria-label={en.header.mobileMenuClose}
+                aria-label={tHeader('mobileMenuClose')}
                 className="inline-flex size-11 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-subtle hover:text-ink"
               >
                 <X className="size-5" aria-hidden="true" />
@@ -95,22 +99,32 @@ export function MobileDrawer({
               <LocationSelector location={location} onSelectLocation={onSelectLocation} compact />
             </div>
 
+            {/* Language switcher */}
+            <div className="mb-4 border-b border-border pb-4">
+              <p className="mb-2 text-caption font-medium text-muted">
+                {tHeader('languageHeading')}
+              </p>
+              <LanguageSwitcher variant="inline" />
+            </div>
+
             {/* Primary marketplace action */}
             <Link
               href="/sell"
               onClick={closeDrawer}
               className="mb-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-body-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover"
             >
-              <Plus className="size-4" aria-hidden="true" />
-              <span>{en.header.sellFull}</span>
+              <Plus className="size-4 shrink-0" aria-hidden="true" />
+              <span>{tHeader('sellFull')}</span>
             </Link>
 
             {/* Account & activity links */}
             <section
-              aria-label={en.header.accountHeading}
+              aria-label={tHeader('accountHeading')}
               className="mb-5 border-b border-border pb-4"
             >
-              <p className="mb-2 text-caption font-medium text-muted">{en.header.accountHeading}</p>
+              <p className="mb-2 text-caption font-medium text-muted">
+                {tHeader('accountHeading')}
+              </p>
 
               {isLoggedIn && user !== null ? (
                 <>
@@ -128,56 +142,62 @@ export function MobileDrawer({
                         {user.isVerified && (
                           <ShieldCheck
                             className="size-3.5 shrink-0 text-success"
-                            aria-label={en.header.verifiedAccountLabel}
+                            aria-label={tHeader('verifiedAccountLabel')}
                           />
                         )}
                       </p>
                     </div>
                   </div>
 
-                  <nav className="flex flex-col gap-1" aria-label={en.header.accountHeading}>
+                  <nav className="flex flex-col gap-1" aria-label={tHeader('accountHeading')}>
                     <DrawerNavLink
                       href="/account/listings"
                       icon={<LayoutList className="size-4 text-muted" aria-hidden="true" />}
-                      label={en.header.myListings}
+                      label={tHeader('myListings')}
+                      badgeCap={badgeCap}
                       isActive={pathname === '/account/listings'}
                       onClick={closeDrawer}
                     />
                     <DrawerNavLink
                       href="/account/orders"
                       icon={<Package className="size-4 text-muted" aria-hidden="true" />}
-                      label={en.header.myOrders}
+                      label={tHeader('myOrders')}
+                      badgeCap={badgeCap}
                       isActive={pathname === '/account/orders'}
                       onClick={closeDrawer}
                     />
                     <DrawerNavLink
                       href="/favourites"
                       icon={<Heart className="size-4 text-muted" aria-hidden="true" />}
-                      label={en.header.favouritesLabel}
+                      label={tHeader('favouritesLabel')}
                       badgeCount={favouritesCount}
+                      badgeCap={badgeCap}
                       isActive={pathname === '/favourites'}
                       onClick={closeDrawer}
                     />
                     <DrawerNavLink
                       href="/messages"
                       icon={<MessageSquare className="size-4 text-muted" aria-hidden="true" />}
-                      label={en.header.messagesLabel}
+                      label={tHeader('messagesLabel')}
                       badgeCount={unreadMessagesCount}
+                      badgeCap={badgeCap}
                       isActive={pathname === '/messages'}
                       onClick={closeDrawer}
                     />
                     <DrawerNavLink
                       href="/notifications"
                       icon={<Bell className="size-4 text-muted" aria-hidden="true" />}
-                      label={en.header.notificationsLabel}
+                      label={tHeader('notificationsLabel')}
                       badgeCount={unreadNotificationsCount}
+                      badgeCap={badgeCap}
                       isActive={pathname === '/notifications'}
                       onClick={closeDrawer}
                     />
                     <DrawerNavLink
                       href="/account/profile"
                       icon={<User className="size-4 text-muted" aria-hidden="true" />}
-                      label={en.header.profile}
+                      label={tHeader('profile')}
+                      badgeCap={badgeCap}
                       isActive={pathname === '/account/profile'}
                       onClick={closeDrawer}
                     />
@@ -190,7 +210,7 @@ export function MobileDrawer({
                       className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 text-left text-body-sm font-medium text-error transition-colors duration-150 hover:bg-error-subtle"
                     >
                       <LogOut className="size-4" aria-hidden="true" />
-                      <span>{en.header.logout}</span>
+                      <span>{tHeader('logout')}</span>
                     </button>
                   </nav>
                 </>
@@ -200,29 +220,31 @@ export function MobileDrawer({
                     <Link
                       href="/login"
                       onClick={closeDrawer}
-                      className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
+                      className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-center text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
                     >
-                      {en.header.login}
+                      {tHeader('login')}
                     </Link>
                     <Link
                       href="/register"
                       onClick={closeDrawer}
-                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary-subtle px-3 text-body-sm font-medium text-primary transition-colors duration-150 hover:bg-border"
+                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary-subtle px-3 text-center text-body-sm font-medium text-primary transition-colors duration-150 hover:bg-border"
                     >
-                      {en.header.signUp}
+                      {tHeader('signUp')}
                     </Link>
                   </div>
                   <DrawerNavLink
                     href="/favourites"
                     icon={<Heart className="size-4 text-muted" aria-hidden="true" />}
-                    label={en.header.favouritesLabel}
+                    label={tHeader('favouritesLabel')}
+                    badgeCap={badgeCap}
                     isActive={pathname === '/favourites'}
                     onClick={closeDrawer}
                   />
                   <DrawerNavLink
                     href="/messages"
                     icon={<MessageSquare className="size-4 text-muted" aria-hidden="true" />}
-                    label={en.header.messagesLabel}
+                    label={tHeader('messagesLabel')}
+                    badgeCap={badgeCap}
                     isActive={pathname === '/messages'}
                     onClick={closeDrawer}
                   />
@@ -231,11 +253,11 @@ export function MobileDrawer({
             </section>
 
             {/* Categories */}
-            <section aria-label={en.header.browseCategoriesHeading}>
+            <section aria-label={tHeader('browseCategoriesHeading')}>
               <p className="mb-2 text-caption font-medium text-muted">
-                {en.header.browseCategoriesHeading}
+                {tHeader('browseCategoriesHeading')}
               </p>
-              <nav className="flex flex-col gap-1" aria-label={en.header.categoriesNavLabel}>
+              <nav className="flex flex-col gap-1" aria-label={tHeader('categoriesNavLabel')}>
                 {HEADER_CATEGORIES.map((category) => {
                   const isActive = pathname === category.href;
                   return (
@@ -251,7 +273,7 @@ export function MobileDrawer({
                           : 'text-ink hover:bg-subtle',
                       )}
                     >
-                      {category.label}
+                      {tCategories(category.slug)}
                     </Link>
                   );
                 })}
@@ -269,11 +291,20 @@ interface DrawerNavLinkProps {
   icon: React.ReactNode;
   label: string;
   badgeCount?: number;
+  badgeCap: string;
   isActive: boolean;
   onClick: () => void;
 }
 
-function DrawerNavLink({ href, icon, label, badgeCount, isActive, onClick }: DrawerNavLinkProps) {
+function DrawerNavLink({
+  href,
+  icon,
+  label,
+  badgeCount,
+  badgeCap,
+  isActive,
+  onClick,
+}: DrawerNavLinkProps) {
   return (
     <Link
       href={href}
@@ -290,7 +321,7 @@ function DrawerNavLink({ href, icon, label, badgeCount, isActive, onClick }: Dra
       </span>
       {badgeCount !== undefined && badgeCount > 0 && (
         <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-subtle px-1.5 py-0.5 text-caption font-bold text-ink tabular">
-          {badgeCount > 99 ? en.header.unreadBadgeCap : badgeCount}
+          {badgeCount > 99 ? badgeCap : badgeCount}
         </span>
       )}
     </Link>

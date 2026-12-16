@@ -1,21 +1,40 @@
 import Link from 'next/link';
-import { Globe } from 'lucide-react';
-import { FOOTER_LANGUAGES, FOOTER_LEGAL_LINKS, FOOTER_LINK_GROUPS } from '../../lib/footer-data';
-import { en } from '../../messages/en';
+import { getTranslations } from 'next-intl/server';
+import { FOOTER_LEGAL_LINKS, FOOTER_LINK_GROUPS } from '../../lib/footer-data';
 import { BrandLogo } from '../header/brand-logo';
 import { Container } from '../layout/container';
+import { LanguageSwitcher } from '../layout/language-switcher';
 import { FooterLinkGroup } from './footer-link-group';
 import { SocialLinks } from './social-links';
 
 /**
+ * Inline SVG Indian flag so it renders consistently on platforms without flag emoji fonts (e.g. Windows).
+ */
+function IndiaFlagIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 18 12"
+      className="h-3 w-4.5 shrink-0 rounded-sm border border-border"
+    >
+      <rect width="18" height="4" y="0" fill="#FF9933" />
+      <rect width="18" height="4" y="4" fill="#FFFFFF" />
+      <rect width="18" height="4" y="8" fill="#138808" />
+      <circle cx="9" cy="6" r="1.4" fill="none" stroke="#000080" strokeWidth="0.6" />
+    </svg>
+  );
+}
+
+/**
  * Site-wide AllMart marketplace footer aligned to the shared fluid Container.
  */
-export function Footer() {
+export async function Footer() {
+  const tFooter = await getTranslations('footer');
   const currentYear = new Date().getFullYear();
 
   return (
     <footer
-      aria-label={en.footer.landmarkLabel}
+      aria-label={tFooter('landmarkLabel')}
       className="mt-auto border-t border-border bg-surface text-ink"
     >
       {/* Main multi-column links & brand block */}
@@ -24,7 +43,7 @@ export function Footer() {
           {/* Column 1: Brand + tagline + social links */}
           <div className="pb-2 tablet:col-span-2 tablet:pb-0 desktop:col-span-4">
             <BrandLogo />
-            <p className="mt-2 max-w-xs text-body-sm text-muted">{en.footer.tagline}</p>
+            <p className="mt-2 max-w-xs text-body-sm text-muted">{tFooter('tagline')}</p>
             <SocialLinks className="mt-4" />
           </div>
 
@@ -43,10 +62,10 @@ export function Footer() {
       <div className="border-t border-border bg-surface">
         <Container className="flex flex-col gap-4 py-5 tablet:flex-row tablet:flex-wrap tablet:items-center tablet:justify-between">
           <p className="text-body-sm text-muted tabular">
-            © {currentYear} {en.footer.copyrightSuffix}
+            {tFooter('copyright', { year: currentYear })}
           </p>
 
-          <nav aria-label={en.footer.legalNavLabel}>
+          <nav aria-label={tFooter('legalNavLabel')}>
             <ul className="flex flex-wrap items-center gap-4">
               {FOOTER_LEGAL_LINKS.map((link) => (
                 <li key={link.href}>
@@ -54,7 +73,7 @@ export function Footer() {
                     href={link.href}
                     className="inline-flex min-h-11 items-center text-body-sm text-muted transition-colors duration-150 hover:text-primary hover:underline hover:underline-offset-4 desktop:min-h-9"
                   >
-                    {link.label}
+                    {tFooter(`links.${link.labelKey}`)}
                   </Link>
                 </li>
               ))}
@@ -62,24 +81,11 @@ export function Footer() {
           </nav>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-body-sm text-muted">{en.footer.madeInIndia}</span>
-            <div className="relative inline-flex items-center">
-              <Globe
-                className="pointer-events-none absolute left-2.5 size-4 text-muted"
-                aria-hidden="true"
-              />
-              <select
-                aria-label={en.footer.languageLabel}
-                defaultValue={FOOTER_LANGUAGES[0]?.code ?? 'en'}
-                className="min-h-11 cursor-pointer rounded-md border border-border-strong bg-surface pl-8 pr-3 text-body-sm font-medium text-ink hover:border-ink desktop:min-h-9"
-              >
-                {FOOTER_LANGUAGES.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <span className="inline-flex items-center gap-1.5 text-body-sm text-muted">
+              <span>{tFooter('madeInIndia')}</span>
+              <IndiaFlagIcon />
+            </span>
+            <LanguageSwitcher variant="select" />
           </div>
         </Container>
       </div>

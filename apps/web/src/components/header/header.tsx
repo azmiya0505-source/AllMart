@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { Heart, MessageSquare, Plus, Search, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import {
@@ -15,10 +16,10 @@ import {
   type IndiaLocationOption,
   type MockNotification,
 } from '../../lib/mock-header-data';
-import { en } from '../../messages/en';
+import { Container } from '../layout/container';
+import { LanguageSwitcher } from '../layout/language-switcher';
 import { useOptionalAuthPreview } from './auth-preview-context';
 import { BrandLogo } from './brand-logo';
-import { Container } from '../layout/container';
 import { LocationSelector } from './location-selector';
 import { MobileDrawer } from './mobile-drawer';
 import { NotificationsMenu } from './notifications-menu';
@@ -38,6 +39,8 @@ export interface HeaderProps {
  */
 export function Header({ initialLoggedIn = true }: HeaderProps) {
   const pathname = usePathname();
+  const tHeader = useTranslations('header');
+  const tCategories = useTranslations('categories');
   const sharedAuth = useOptionalAuthPreview();
 
   // Local fallback state allows Header to work cleanly both standalone and inside AuthPreviewProvider.
@@ -137,15 +140,16 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
     };
   }, []);
 
+  const badgeCap = tHeader('unreadBadgeCap');
   const messagesAriaLabel =
     unreadMessagesCount > 0
-      ? `${en.header.messagesLabel}, ${unreadMessagesCount} ${en.header.messagesUnreadSuffix}`
-      : en.header.messagesLabel;
+      ? tHeader('messagesBadgeAria', { count: unreadMessagesCount })
+      : tHeader('messagesLabel');
 
   const favouritesAriaLabel =
     favouritesCount > 0
-      ? `${en.header.favouritesLabel}, ${favouritesCount}`
-      : en.header.favouritesLabel;
+      ? tHeader('favouritesBadgeAria', { count: favouritesCount })
+      : tHeader('favouritesLabel');
 
   return (
     <header
@@ -179,14 +183,14 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
           <SearchBar locationId={location.id} />
         </div>
 
-        {/* Right: Primary Sell CTA + Wishlist + Messages + Notifications + Account */}
+        {/* Right: Utility icons + Language switcher + Account + Primary Sell CTA */}
         <div className="flex shrink-0 items-center gap-2 desktop:gap-2.5">
           {/* Mobile expandable search toggle */}
           <button
             type="button"
             onClick={() => setIsMobileSearchOpen((prev) => !prev)}
             aria-label={
-              isMobileSearchOpen ? en.header.searchToggleClose : en.header.searchToggleOpen
+              isMobileSearchOpen ? tHeader('searchToggleClose') : tHeader('searchToggleOpen')
             }
             aria-expanded={isMobileSearchOpen}
             aria-controls="mobile-header-search"
@@ -200,11 +204,11 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
           </button>
 
           {/* Tablet & Desktop utility icons */}
-          <nav aria-label={en.header.primaryNavLabel} className="flex items-center gap-2">
+          <nav aria-label={tHeader('primaryNavLabel')} className="flex items-center gap-2">
             <Link
               href="/favourites"
               aria-label={favouritesAriaLabel}
-              title={en.header.favouritesLabel}
+              title={tHeader('favouritesLabel')}
               className={cn(
                 'relative hidden size-11 shrink-0 items-center justify-center rounded-md text-ink transition-colors duration-150 hover:bg-subtle active:bg-subtle tablet:inline-flex',
                 pathname === '/favourites' && 'bg-primary-subtle text-primary',
@@ -216,7 +220,7 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
                   aria-hidden="true"
                   className="absolute right-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-subtle px-1 text-[11px] font-bold leading-4 text-ink tabular"
                 >
-                  {favouritesCount > 99 ? en.header.unreadBadgeCap : favouritesCount}
+                  {favouritesCount > 99 ? badgeCap : favouritesCount}
                 </span>
               )}
             </Link>
@@ -224,7 +228,7 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
             <Link
               href="/messages"
               aria-label={messagesAriaLabel}
-              title={en.header.messagesLabel}
+              title={tHeader('messagesLabel')}
               className={cn(
                 'relative hidden size-11 shrink-0 items-center justify-center rounded-md text-ink transition-colors duration-150 hover:bg-subtle active:bg-subtle tablet:inline-flex',
                 pathname === '/messages' && 'bg-primary-subtle text-primary',
@@ -236,7 +240,7 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
                   aria-hidden="true"
                   className="absolute right-1 top-1 inline-flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold leading-4 text-on-primary tabular"
                 >
-                  {unreadMessagesCount > 99 ? en.header.unreadBadgeCap : unreadMessagesCount}
+                  {unreadMessagesCount > 99 ? badgeCap : unreadMessagesCount}
                 </span>
               )}
             </Link>
@@ -250,6 +254,11 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
             />
           </nav>
 
+          {/* Compact language switcher (tablet & desktop; mobile lives inside MobileDrawer) */}
+          <div className="hidden tablet:block">
+            <LanguageSwitcher variant="dropdown" />
+          </div>
+
           {/* Account area (tablet & desktop; mobile lives inside MobileDrawer) */}
           <div className="hidden tablet:block">
             <UserMenu isLoggedIn={isLoggedIn} user={user} onLogout={handleLogout} />
@@ -258,12 +267,12 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
           {/* Primary marketplace CTA: Sell / Post an item */}
           <Link
             href="/sell"
-            aria-label={en.header.sellAriaLabel}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-md bg-primary px-2.5 text-body-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover active:bg-primary-hover tablet:gap-1.5 tablet:px-3 desktop:px-4"
+            aria-label={tHeader('sellAriaLabel')}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-primary px-2.5 text-body-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover active:bg-primary-hover tablet:gap-1.5 tablet:px-3 desktop:px-4"
           >
             <Plus className="size-4 shrink-0" aria-hidden="true" />
-            <span className="desktop:hidden">{en.header.sellShort}</span>
-            <span className="hidden desktop:inline">{en.header.sellFull}</span>
+            <span className="desktop:hidden">{tHeader('sellShort')}</span>
+            <span className="hidden desktop:inline">{tHeader('sellFull')}</span>
           </Link>
         </div>
       </Container>
@@ -282,7 +291,7 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
       )}
 
       {/* Horizontally scrollable category strip contained within the shared page gutters */}
-      <nav aria-label={en.header.categoriesNavLabel} className="border-t border-border bg-surface">
+      <nav aria-label={tHeader('categoriesNavLabel')} className="border-t border-border bg-surface">
         <Container>
           <div className="relative">
             <div ref={categoryScrollerRef} className="no-scrollbar overflow-x-auto scroll-pr-6">
@@ -301,7 +310,7 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
                           : 'border-transparent font-medium text-muted hover:border-border-strong hover:text-ink',
                       )}
                     >
-                      {category.label}
+                      {tCategories(category.slug)}
                     </Link>
                   );
                 })}

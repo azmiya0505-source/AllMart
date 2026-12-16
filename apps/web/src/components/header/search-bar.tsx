@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { HEADER_CATEGORIES } from '../../lib/mock-header-data';
-import { en } from '../../messages/en';
 
 export interface SearchBarProps {
   /** Selected location identifier included as a query parameter when searching. */
@@ -27,6 +27,9 @@ export function SearchBar({
   className,
 }: SearchBarProps) {
   const router = useRouter();
+  const tHeader = useTranslations('header');
+  const tCategories = useTranslations('categories');
+
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -65,24 +68,26 @@ export function SearchBar({
   return (
     <form
       role="search"
-      aria-label={en.header.searchInputLabel}
+      aria-label={tHeader('searchInputLabel')}
       onSubmit={handleSubmit}
       className={cn(
         'flex min-h-11 w-full items-stretch overflow-hidden rounded-md border border-border-strong bg-surface transition-colors duration-150 focus-within:border-ink hover:border-ink',
         className,
       )}
     >
-      {/* Optional category filter beside the search input (hidden on narrow mobile to keep input roomy) */}
-      <div className="relative hidden shrink-0 items-center border-r border-border bg-subtle tablet:flex">
+      {/* Optional category filter beside the search input (shown once viewport can keep input roomy) */}
+      <div className="relative hidden shrink-0 items-center border-r border-border bg-subtle min-[1200px]:flex">
         <select
-          aria-label={en.header.searchCategoryLabel}
+          aria-label={tHeader('searchCategoryLabel')}
           value={selectedCategory}
           onChange={(event) => setSelectedCategory(event.target.value)}
           className="h-full min-h-11 max-w-40 cursor-pointer appearance-none bg-transparent pl-3 pr-8 text-body-sm font-medium text-ink focus-visible:outline-offset-[-2px]"
         >
           {HEADER_CATEGORIES.map((category) => (
             <option key={category.slug} value={category.slug}>
-              {category.slug === 'all' ? en.header.allCategoriesOption : category.label}
+              {category.slug === 'all'
+                ? tHeader('allCategoriesOption')
+                : tCategories(category.slug)}
             </option>
           ))}
         </select>
@@ -99,15 +104,15 @@ export function SearchBar({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={en.header.searchPlaceholder}
-          aria-label={en.header.searchInputLabel}
+          placeholder={tHeader('searchPlaceholder')}
+          aria-label={tHeader('searchInputLabel')}
           className="min-h-11 w-full min-w-0 bg-transparent px-3 text-body text-ink placeholder:text-muted focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query !== '' && (
           <button
             type="button"
             onClick={handleClear}
-            aria-label={en.header.searchClearLabel}
+            aria-label={tHeader('searchClearLabel')}
             className="inline-flex size-11 shrink-0 items-center justify-center text-muted transition-colors duration-150 hover:text-ink"
           >
             <X className="size-4" aria-hidden="true" />
@@ -117,7 +122,7 @@ export function SearchBar({
 
       <button
         type="submit"
-        aria-label={en.header.searchSubmitLabel}
+        aria-label={tHeader('searchSubmitLabel')}
         className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center bg-primary px-3 text-on-primary transition-colors duration-150 hover:bg-primary-hover active:bg-primary-hover"
       >
         <Search className="size-5" aria-hidden="true" />

@@ -1,5 +1,6 @@
 /**
- * All user-facing copy lives here (English, India launch per DESIGN.md Section 13 & AGENTS.md Section 6.7).
+ * Source-of-truth English message catalog (India launch per DESIGN.md Section 13 & AGENTS.md Section 6.7).
+ * All other locale files (hi.ts, kn.ts, etc.) must satisfy AppMessages so missing keys fail TypeScript compilation.
  */
 export const en = {
   app: {
@@ -14,6 +15,32 @@ export const en = {
     apply: 'Apply',
     backHome: 'Back to preview',
     placeholderNotice: 'Placeholder route for header link verification.',
+  },
+  categories: {
+    all: 'All Categories',
+    mobiles: 'Mobiles',
+    'electronics-appliances': 'Electronics & Appliances',
+    'computers-laptops': 'Computers & Laptops',
+    furniture: 'Furniture',
+    fashion: 'Fashion',
+    'books-sports-hobbies': 'Books, Sports & Hobbies',
+    'bikes-scooters': 'Bikes & Scooters',
+    'cars-vehicles': 'Cars & Vehicles',
+    properties: 'Properties',
+    jobs: 'Jobs',
+    services: 'Services',
+    'pets-supplies': 'Pets & Supplies',
+  },
+  locations: {
+    'all-india': 'All India',
+    bengaluru: 'Bengaluru',
+    mumbai: 'Mumbai',
+    'delhi-ncr': 'New Delhi',
+    hyderabad: 'Hyderabad',
+    chennai: 'Chennai',
+    pune: 'Pune',
+    kolkata: 'Kolkata',
+    pinPrefix: 'PIN',
   },
   header: {
     homeAriaLabel: 'AllMart home',
@@ -34,9 +61,13 @@ export const en = {
     sellFull: 'Post an item',
     sellAriaLabel: 'Post an item for sale',
     favouritesLabel: 'Favourites',
+    favouritesBadgeAria: 'Favourites, {count} saved',
     messagesLabel: 'Messages',
+    messagesBadgeAria: 'Messages, {count} unread',
     messagesUnreadSuffix: 'unread',
     notificationsLabel: 'Notifications',
+    notificationsBadgeAria: 'Notifications, {count} unread',
+    notificationsLiveAnnouncement: '{count} unread notifications',
     notificationsTitle: 'Notifications',
     notificationsMarkAllRead: 'Mark all read',
     notificationsViewAll: 'View all notifications',
@@ -48,12 +79,14 @@ export const en = {
     login: 'Login',
     signUp: 'Sign up',
     accountMenuLabel: 'Account menu',
+    accountTriggerAria: 'Account menu: {name}',
     verifiedAccountLabel: 'Verified account',
     myListings: 'My Listings',
     myOrders: 'My Orders',
     profile: 'Profile',
     logout: 'Logout',
     locationButtonLabel: 'Select location',
+    locationTriggerAria: 'Select location: {location}',
     locationDialogTitle: 'Choose your location',
     locationDialogDescription: 'See listings near your city or 6-digit Indian PIN code.',
     locationPinLabel: 'Enter 6-digit PIN code',
@@ -64,6 +97,8 @@ export const en = {
     locationApplyPin: 'Use PIN',
     browseCategoriesHeading: 'Browse categories',
     accountHeading: 'Account',
+    languageHeading: 'Language',
+    languageSwitcherLabel: 'Change language',
   },
   preview: {
     title: 'Header Preview',
@@ -81,6 +116,11 @@ export const en = {
     landmarkLabel: 'Site footer',
     tagline: 'Type it. List it. Sell it.',
     socialNavLabel: 'AllMart social media',
+    socialInstagram: 'AllMart on Instagram',
+    socialX: 'AllMart on X (Twitter)',
+    socialFacebook: 'AllMart on Facebook',
+    socialYouTube: 'AllMart on YouTube',
+    socialLinkedIn: 'AllMart on LinkedIn',
     groups: {
       marketplace: 'Marketplace',
       popularCategories: 'Popular Categories',
@@ -108,12 +148,16 @@ export const en = {
       privacyShort: 'Privacy',
       sitemap: 'Sitemap',
     },
-    copyrightSuffix: 'AllMart. All rights reserved.',
+    copyright: '© {year} AllMart. All rights reserved.',
     legalNavLabel: 'Legal and sitemap links',
-    madeInIndia: 'Made in India 🇮🇳',
+    madeInIndia: 'Made in India',
     languageLabel: 'Select language',
-    languageEnglish: 'English',
   },
 } as const;
 
+type DeepString<T> = {
+  readonly [K in keyof T]: T[K] extends string ? string : DeepString<T[K]>;
+};
+
+export type AppMessages = DeepString<typeof en>;
 export type Messages = typeof en;

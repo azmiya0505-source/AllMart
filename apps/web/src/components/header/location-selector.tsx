@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useTranslations } from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Check, ChevronDown, MapPin, X } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { INDIA_PRESET_LOCATIONS, type IndiaLocationOption } from '../../lib/mock-header-data';
-import { en } from '../../messages/en';
 import { Button } from '../ui/button';
 
 export interface LocationSelectorProps {
@@ -27,11 +27,25 @@ export function LocationSelector({
   compact = false,
   className,
 }: LocationSelectorProps) {
+  const tHeader = useTranslations('header');
+  const tCommon = useTranslations('common');
+  const tLocations = useTranslations('locations');
+
   const [isOpen, setIsOpen] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
 
-  const displayLabel = location.pinCode ? `${location.city} · ${location.pinCode}` : location.city;
+  const cityName =
+    location.presetKey !== undefined
+      ? tLocations(location.presetKey)
+      : location.pinCode !== undefined
+        ? `${tLocations('pinPrefix')} ${location.pinCode}`
+        : location.city;
+
+  const displayLabel =
+    location.presetKey !== undefined && location.pinCode !== undefined
+      ? `${cityName} · ${location.pinCode}`
+      : cityName;
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
@@ -52,7 +66,7 @@ export function LocationSelector({
     const trimmed = pinInput.trim();
 
     if (!INDIAN_PIN_REGEX.test(trimmed)) {
-      setPinError(en.header.locationPinError);
+      setPinError(tHeader('locationPinError'));
       return;
     }
 
@@ -72,11 +86,11 @@ export function LocationSelector({
       <Dialog.Trigger asChild>
         <button
           type="button"
-          aria-label={`${en.header.locationButtonLabel}: ${displayLabel}`}
+          aria-label={tHeader('locationTriggerAria', { location: displayLabel })}
           title={displayLabel}
           className={cn(
             'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-body-sm font-medium text-ink transition-colors duration-150 hover:border-border-strong hover:bg-subtle',
-            compact ? 'w-full justify-between' : 'max-w-44 desktop:max-w-52',
+            compact ? 'w-full justify-between' : 'max-w-36 desktop:max-w-44',
             className,
           )}
         >
@@ -94,16 +108,16 @@ export function LocationSelector({
           <div className="flex items-start justify-between gap-3">
             <div>
               <Dialog.Title className="text-h3 font-bold text-ink">
-                {en.header.locationDialogTitle}
+                {tHeader('locationDialogTitle')}
               </Dialog.Title>
               <Dialog.Description className="mt-1 text-body-sm text-muted">
-                {en.header.locationDialogDescription}
+                {tHeader('locationDialogDescription')}
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
               <button
                 type="button"
-                aria-label={en.common.close}
+                aria-label={tCommon('close')}
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-subtle hover:text-ink"
               >
                 <X className="size-5" aria-hidden="true" />
@@ -113,7 +127,7 @@ export function LocationSelector({
 
           <form onSubmit={handlePinSubmit} noValidate className="mt-4">
             <label htmlFor="allmart-pin-input" className="block text-body-sm font-medium text-ink">
-              {en.header.locationPinLabel}
+              {tHeader('locationPinLabel')}
             </label>
             <div className="mt-1.5 flex gap-2">
               <input
@@ -129,18 +143,23 @@ export function LocationSelector({
                     setPinError(null);
                   }
                 }}
-                placeholder={en.header.locationPinPlaceholder}
+                placeholder={tHeader('locationPinPlaceholder')}
                 aria-invalid={pinError !== null || undefined}
                 aria-describedby={pinError !== null ? 'allmart-pin-error' : undefined}
                 className={cn(
-                  'min-h-11 flex-1 rounded-md bg-surface px-3 text-body text-ink tabular placeholder:text-muted',
+                  'min-h-11 min-w-0 flex-1 rounded-md bg-surface px-3 text-body text-ink tabular placeholder:text-muted',
                   pinError !== null
                     ? 'border-2 border-error'
                     : 'border border-border-strong hover:border-ink',
                 )}
               />
-              <Button type="submit" variant="primary" size="md">
-                {en.header.locationApplyPin}
+              <Button
+                type="submit"
+                variant="primary"
+                size="md"
+                className="shrink-0 whitespace-nowrap"
+              >
+                {tHeader('locationApplyPin')}
               </Button>
             </div>
             {pinError !== null && (
@@ -152,11 +171,13 @@ export function LocationSelector({
 
           <div className="mt-5">
             <p className="text-caption font-medium text-muted">
-              {en.header.locationQuickCitiesHeading}
+              {tHeader('locationQuickCitiesHeading')}
             </p>
             <ul className="mt-2 grid grid-cols-1 gap-1.5 tablet:grid-cols-2">
               {INDIA_PRESET_LOCATIONS.map((preset) => {
                 const isSelected = location.id === preset.id;
+                const presetLabel =
+                  preset.presetKey !== undefined ? tLocations(preset.presetKey) : preset.city;
                 return (
                   <li key={preset.id}>
                     <button
@@ -171,7 +192,7 @@ export function LocationSelector({
                       )}
                     >
                       <span className="min-w-0 truncate">
-                        {preset.city}
+                        {presetLabel}
                         {preset.pinCode ? (
                           <span className="ml-1.5 text-caption text-muted tabular">
                             {preset.pinCode}

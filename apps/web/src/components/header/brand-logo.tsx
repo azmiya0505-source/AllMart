@@ -1,6 +1,8 @@
+'use client';
+
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { cn } from '../../lib/cn';
-import { en } from '../../messages/en';
 
 export interface BrandLogoProps {
   onClick?: () => void;
@@ -11,11 +13,14 @@ export interface BrandLogoProps {
  * Original AllMart geometric shelf/tag mark and wordmark linking to "/".
  */
 export function BrandLogo({ onClick, className }: BrandLogoProps) {
+  const tApp = useTranslations('app');
+  const tHeader = useTranslations('header');
+
   return (
     <Link
       href="/"
       {...(onClick !== undefined ? { onClick } : {})}
-      aria-label={en.header.homeAriaLabel}
+      aria-label={tHeader('homeAriaLabel')}
       className={cn(
         'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md text-h3 font-bold text-ink transition-colors duration-150 hover:text-primary tablet:gap-2 tablet:text-h2',
         className,
@@ -36,7 +41,7 @@ export function BrandLogo({ onClick, className }: BrandLogoProps) {
           strokeLinejoin="round"
         />
       </svg>
-      <span className="tracking-tight">{en.app.name}</span>
+      <span className="whitespace-nowrap tracking-tight">{tApp('name')}</span>
     </Link>
   );
 }
