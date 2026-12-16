@@ -46,11 +46,11 @@ One module, `integrations/sms`, with a single operation:
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Timeout                  | 10 seconds                                                                                                                                                                                                      |
 | Retries                  | **No automatic retry of a send.** A retry could deliver two codes and double the cost. At most one retry, only when the request clearly failed before reaching the provider (connection refused or DNS failure) |
-| Duplicates               | One `otp_challenges` record per request. A repeat request inside the 60-second cooldown returns the existing cooldown response and sends nothing                                                                |
+| Duplicates               | One OTP challenge per mobile in Redis (`otp:{mobile}` with 5-minute TTL). A repeat request inside the 60-second cooldown returns the existing cooldown response and sends nothing                                                            |
 | Provider error           | Mapped to `SERVICE_UNAVAILABLE`. The raw provider message goes only to logs, never to the user                                                                                                                  |
 | Rate limited by provider | Treated as a provider error. Alert the owner if it repeats                                                                                                                                                      |
 | Insufficient balance     | Logged at error level, owner alerted. User sees a generic "try again or use email" message                                                                                                                      |
-| Ordering                 | Create the challenge, call the provider, record the result. If the call fails, the challenge is deleted so the cooldown does not lock the user out                                                              |
+| Ordering                 | Create the Redis challenge, call the provider, record the result. If the call fails, the Redis key is deleted so the cooldown does not lock the user out                                                          |
 
 ## 5. Delivery reports (optional)
 
@@ -73,6 +73,7 @@ Names only. Values go in the host's secret store, never in the repository or the
 
 | Variable              | Secret  | Purpose                  |
 | --------------------- | :-----: | ------------------------ |
+| `REDIS_URI`           |   No    | Redis connection for OTP keys and rate-limit counters |
 | `SMS_PROVIDER`        |   No    | `msg91` or `dev`         |
 | `SMS_AUTH_KEY`        | **Yes** | Provider API key         |
 | `SMS_SENDER_ID`       |   No    | DLT-registered sender ID |

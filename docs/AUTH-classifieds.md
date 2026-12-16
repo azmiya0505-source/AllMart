@@ -26,10 +26,10 @@ A phone must be verified before a user can post, chat, make offers or reveal num
 ## 3. OTP rules (FR-007)
 
 - 6 digits, from a cryptographic random source.
-- Stored only as a keyed hash. Never logged, never returned by the API.
-- Expires in 5 minutes. A new request invalidates the previous code.
-- Maximum 5 wrong attempts per code, then the code is dead.
-- Resend cooldown 60 seconds. Limits: 5 per hour per phone, 20 per hour per IP.
+- Stored only as a keyed hash in **Redis** (`otp:{mobile}` key with 5-minute TTL). Never logged, never returned by the API.
+- Expires in 5 minutes (Redis TTL). A new request invalidates the previous code.
+- Maximum 5 wrong attempts per code, tracked in Redis (`otp-attempts:{mobile}`), then the code is dead.
+- Resend cooldown 60 seconds. Limits: 5 per hour per phone, 20 per hour per IP (rate-limit counters in Redis).
 - The response to a request is the same whether or not the number already has an account.
 - Comparison is constant-time.
 
@@ -106,7 +106,7 @@ Never log OTPs, passwords, tokens, cookies, reset links or full phone numbers. L
 
 Names only; values live in the host's secret store, never in the repository.
 
-`JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS`, `OTP_HASH_SECRET`, `OTP_PROVIDER` and its credentials, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `TRUST_PROXY`, `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD` (seed command only).
+`JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS`, `REDIS_URI`, `OTP_HASH_SECRET`, `OTP_PROVIDER` and its credentials, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `TRUST_PROXY`, `SEED_SUPER_ADMIN_EMAIL`, `SEED_SUPER_ADMIN_PASSWORD` (seed command only).
 
 ## 12. Required tests
 

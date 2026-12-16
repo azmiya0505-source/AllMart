@@ -100,6 +100,8 @@ Changing staff roles is done by a server command in Phase 1, not the API.
 
 ## 4. Rate limits (proposed)
 
+Rate-limit counters live in Redis (`rl:{ip}:{route}` keys with per-route-group TTL).
+
 | Action            | Limit                                                         |
 | ----------------- | ------------------------------------------------------------- |
 | All requests      | 300 per minute per IP                                         |

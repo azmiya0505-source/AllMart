@@ -4,7 +4,7 @@ import { HEADER_CATEGORIES, type CategoryMessageKey } from './mock-header-data';
 export type FooterGroupKey = keyof AppMessages['footer']['groups'];
 export type FooterLinkKey = keyof AppMessages['footer']['links'];
 export type FooterSocialAriaKey =
-  'socialInstagram' | 'socialX' | 'socialFacebook' | 'socialYouTube' | 'socialLinkedIn';
+  'socialInstagram' | 'socialX' | 'socialFacebook' | 'socialLinkedIn';
 
 export type FooterGroupItem =
   | { readonly kind: 'link'; readonly labelKey: FooterLinkKey; readonly href: string }
@@ -16,7 +16,7 @@ export interface FooterLinkGroupConfig {
   readonly items: readonly FooterGroupItem[];
 }
 
-export type SocialPlatform = 'instagram' | 'x' | 'facebook' | 'youtube' | 'linkedin';
+export type SocialPlatform = 'instagram' | 'x' | 'facebook' | 'linkedin';
 
 export interface FooterSocialLink {
   readonly platform: SocialPlatform;
@@ -107,12 +107,6 @@ export const FOOTER_SOCIAL_LINKS: readonly FooterSocialLink[] = [
     label: 'Facebook',
     ariaKey: 'socialFacebook',
     href: 'https://www.facebook.com',
-  },
-  {
-    platform: 'youtube',
-    label: 'YouTube',
-    ariaKey: 'socialYouTube',
-    href: 'https://www.youtube.com',
   },
   {
     platform: 'linkedin',

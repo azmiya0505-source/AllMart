@@ -438,7 +438,7 @@ Moving an order to Refunded after a return approval uses `POST /admin/orders/:id
 
 ### 10.1 Approach
 
-- Implemented in API middleware with an **in-memory store** (correct for the single API instance in MVP, ARCHITECTURE Section 16). Moving to multiple instances requires a shared store first (ARCHITECTURE Section 17).
+- Rate-limit counters live in **Redis** (`rl:{ip}:{route}` keys with per-route-group TTL), so limits are shared across API instances and survive restarts.
 - The API must trust only the hosting proxy's forwarded address when determining the client IP (configured by `TRUST_PROXY`); otherwise limits can be bypassed or all users appear as one IP.
 - Responses include standard `RateLimit-*` headers; exceeding a limit returns **429** `RATE_LIMITED` with `Retry-After`.
 - Limits are checked **before** expensive work (hashing, database).
@@ -520,6 +520,7 @@ The email-keyed limits count attempts whether or not the account exists, so they
 | **Resend**        | API → email provider                            | Transactional email                                                      | API key                                     | 10 s                                            | Via `email_log` retries (up to 5 attempts, about 5 minutes apart)             |
 | **Sentry**        | API and web → Sentry                            | Error tracking                                                           | DSNs                                        | Non-blocking                                    | None                                                                          |
 | **MongoDB Atlas** | API → database                                  | Data                                                                     | Connection string                           | Server selection and operation timeouts of 10 s | Driver-level retry for transient errors                                       |
+| **Redis**         | API → cache                                     | OTP TTLs, rate-limit counters, refresh-token denylist, short-lived caches | Connection string (`REDIS_URI`)             | 5 s                                             | None (caches are rebuildable; rate limits reset on TTL)                       |
 
 All outbound calls go through the wrapper modules in ARCHITECTURE Section 10 so they can be mocked in tests. No integration is called from the browser except the gateway's checkout script and the direct image upload.
 
@@ -627,6 +628,7 @@ All values are read and validated at startup; the process refuses to start if a 
 | `TRUST_PROXY`                             |              No              |        ✅         | How many proxy hops to trust for the client IP         |
 | `LOG_LEVEL`                               |              No              |         —         | Logging detail                                         |
 | `MONGODB_URI`                             |           **Yes**            |        ✅         | Database connection (runtime credential)               |
+| `REDIS_URI`                               |           **Yes**            |        ✅         | Redis cache / ephemeral data connection                |
 | `MONGODB_MIGRATION_URI`                   |           **Yes**            |    Deploy only    | Migration credential; not present on the running API   |
 | `JWT_ACCESS_SECRET`                       |           **Yes**            |        ✅         | Signs access tokens                                    |
 | `JWT_ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS`  |              No              |        ✅         | Token lifetimes (15 and 7 by default)                  |

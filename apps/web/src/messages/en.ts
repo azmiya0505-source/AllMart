@@ -119,7 +119,6 @@ export const en = {
     socialInstagram: 'AllMart on Instagram',
     socialX: 'AllMart on X (Twitter)',
     socialFacebook: 'AllMart on Facebook',
-    socialYouTube: 'AllMart on YouTube',
     socialLinkedIn: 'AllMart on LinkedIn',
     groups: {
       marketplace: 'Marketplace',

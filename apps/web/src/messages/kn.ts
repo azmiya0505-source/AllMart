@@ -118,7 +118,6 @@ export const kn: AppMessages = {
     socialInstagram: 'Instagram ನಲ್ಲಿ AllMart',
     socialX: 'X (Twitter) ನಲ್ಲಿ AllMart',
     socialFacebook: 'Facebook ನಲ್ಲಿ AllMart',
-    socialYouTube: 'YouTube ನಲ್ಲಿ AllMart',
     socialLinkedIn: 'LinkedIn ನಲ್ಲಿ AllMart',
     groups: {
       marketplace: 'ಮಾರುಕಟ್ಟೆ',

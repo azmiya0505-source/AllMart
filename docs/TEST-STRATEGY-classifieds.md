@@ -17,7 +17,7 @@
 | Layer                | Tool (from approved stack)                           | Covers                                                                                                         |
 | -------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Unit                 | Vitest                                               | Listing status transitions, OTP logic, validators, price and PIN rules, search query builder, rate-limit logic |
-| API integration      | Vitest + Supertest + in-memory MongoDB (replica set) | Each endpoint with a real database, transactions, auth, error shape                                            |
+| API integration      | Vitest + Supertest + in-memory MongoDB (replica set) + Redis test instance (or fakeredis) | Each endpoint with a real database, transactions, auth, error shape; OTP TTLs, rate-limit counters, denylist checks |
 | Integration wrappers | Mocked provider interfaces                           | OTP sender, image signing, email                                                                               |
 | End to end           | Playwright                                           | Journeys J1 to J6 from the PRD                                                                                 |
 | Accessibility        | axe inside Playwright, plus manual keyboard pass     | WCAG 2.1 AA basics                                                                                             |
@@ -111,7 +111,7 @@ Every data screen is checked for loading (skeleton), empty, error and success st
 
 ## 8. Entry and exit criteria
 
-**Start when:** the foundation code is available, dependencies install, and the test database runs.
+**Start when:** the foundation code is available, dependencies install, and the test database and Redis test instance run.
 **Done when:** every critical journey passes in CI; every authorization, privacy and transition test passes; no open Critical or High bugs; flaky tests are fixed, not retried.
 
 ## 9. Reporting format

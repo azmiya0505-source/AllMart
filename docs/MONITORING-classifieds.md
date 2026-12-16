@@ -19,6 +19,7 @@
 | API logs              | Structured JSON logs on the host                                                  | Request ID, route, status, duration, user ID. No bodies, tokens, OTPs or full phone numbers (last 2 digits only) |
 | Uptime                | External uptime check on `/api/v1/health` and the home page, every 1 to 5 minutes | Up or down, response time                                                                                        |
 | Database health       | Atlas monitoring                                                                  | Connections, operation time, disk, replication state, slow queries                                               |
+| Redis health          | Redis monitoring (host or Redis Cloud)                                            | Connections, memory usage, eviction rate, key count, command latency                                             |
 | Performance           | Logs plus host metrics                                                            | Slow request counts and p95 response time per route group                                                        |
 | Resources             | Host metrics                                                                      | CPU, memory, restarts of the API process                                                                         |
 | Background jobs       | Job runner log lines                                                              | Job name, started, finished, items processed, failures                                                           |
@@ -33,6 +34,7 @@ Two levels. **Page** = notify the owner immediately. **Ticket** = review next wo
 | ---------------------------------------------------------------------- | ------ |
 | Health check fails for 3 consecutive checks                            | Page   |
 | Database unreachable or replication unhealthy                          | Page   |
+| Redis unreachable or memory above 80%                                  | Page   |
 | API process restarting repeatedly (3 restarts in 15 minutes)           | Page   |
 | Error rate above 5% of requests for 10 minutes                         | Page   |
 | OTP send failures above 20% for 10 minutes, or provider balance low    | Page   |
@@ -71,6 +73,7 @@ Each run logs counts and duration. Jobs have an overlap guard, so a slow run doe
 ## 6. Backups and recovery
 
 - Atlas paid tier with daily snapshots and, where available, point-in-time recovery; suggested retention 7 daily and 4 weekly.
+- Redis is ephemeral and rebuildable — no backups needed; OTPs, rate limits and denylist entries are safely lost on restart.
 - A restore drill **before launch** and **every quarter**: restore into a separate temporary cluster, run the integrity check script, record the date and result, delete the temporary cluster.
 - After any restore: check indexes, listing and conversation integrity, and re-check that no deleted or banned account has been revived.
 - Backup status: **not configured**. Free-tier clusters do not provide this.

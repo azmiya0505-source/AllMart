@@ -118,7 +118,6 @@ export const hi: AppMessages = {
     socialInstagram: 'Instagram पर AllMart',
     socialX: 'X (Twitter) पर AllMart',
     socialFacebook: 'Facebook पर AllMart',
-    socialYouTube: 'YouTube पर AllMart',
     socialLinkedIn: 'LinkedIn पर AllMart',
     groups: {
       marketplace: 'मार्केटप्लेस',

@@ -22,6 +22,7 @@
 ## 2. Conventions
 
 - `_id` is an ObjectId unless stated. References are named `<thing>Id` and checked in services.
+- IDs are ObjectId in the database and exposed as strings to the API (never raw ObjectId in responses).
 - `createdAt` and `updatedAt` are UTC on every collection unless stated.
 - Money is integer paise.
 - Secrets, OTPs and tokens are stored only as hashes.
@@ -50,13 +51,9 @@
 
 At least one of email or phone is required.
 
-### otp_challenges
-
-`phone` R, `purpose` (`login`, `verify_phone`), `codeHash` R (keyed hash), `attempts` (max 5), `resendAfter`, `expiresAt` (5 minutes, TTL), `usedAt`.
-
 ### refresh_tokens, password_resets
 
-As in the previous DATABASE.md: hashed token, expiry with TTL, rotation family for refresh tokens, 30-minute single-use resets.
+Hashed token, expiry with TTL, rotation family for refresh tokens, 30-minute single-use resets. Stored in MongoDB (not Redis).
 
 ### categories
 
@@ -156,7 +153,6 @@ Only the listing service writes `status`, with a guarded update on the current s
 | Collection                      | Index                                                                                                                                                                  |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | users                           | unique partial `email`; unique partial `phone`                                                                                                                         |
-| otp_challenges                  | `(phone, purpose)`; TTL `expiresAt`                                                                                                                                    |
 | refresh_tokens, password_resets | unique `tokenHash`; TTL `expiresAt`                                                                                                                                    |
 | categories                      | unique `slug`; `(parentId, sortOrder)`                                                                                                                                 |
 | listings                        | 2dsphere `location.point`; text `title, description`; `(status, categoryPath, publishedAt)`; `(status, price)`; `(sellerId, status, updatedAt)`; `(status, expiresAt)` |
@@ -169,7 +165,45 @@ Only the listing service writes `status`, with a guarded update on the current s
 | notifications                   | `(userId, createdAt)`                                                                                                                                                  |
 | audit_logs                      | `(targetType, targetId, createdAt)`; `(actorId, createdAt)`                                                                                                            |
 
-## 6. Access and privacy
+## 6. Atlas Search (listings)
+
+**Index name:** `listings_search`
+
+| Field             | Type        | Analyzer / options                                      | Purpose                                                       |
+| ----------------- | ----------- | ------------------------------------------------------- | ------------------------------------------------------------- |
+| `title`           | string      | `lucene.standard`, edge n-grams (min 2, max 10)         | Autocomplete and keyword match on title                       |
+| `description`     | string      | `lucene.standard`                                       | Keyword match on description                                  |
+| `categoryId`      | string      | exact / filter                                          | Filter by category                                            |
+| `categoryPath[]`  | string[]    | exact / filter                                          | Filter by category path                                       |
+| `city`            | string      | exact / filter                                          | Filter by city                                                |
+| `price`           | number      | double / filter, range                                  | Filter by price range                                         |
+| `status`          | string      | exact / filter                                          | Filter to `active` only                                       |
+| `condition`       | string      | exact / filter                                          | Filter by condition                                           |
+| `attributes.*`    | string/number | dynamic, filter                                         | Filter by category-specific attributes                        |
+| `createdAt`       | date        | exact / sort                                            | Sort by newest first                                          |
+
+**Ranking:** `createdAt` descending (newest first) as the default sort; `price` ascending/descending as requested; text score blended with recency for `q` searches. Only `status: "active"` and unexpired listings are searchable. Atlas Search replaces any separate search engine — no Elasticsearch in MVP.
+
+## 7. Redis key design (cache / ephemeral data)
+
+Redis holds **no data that cannot be rebuilt or lost safely**. All persistent data lives in MongoDB Atlas.
+
+| Key pattern           | Value                                   | TTL           | Purpose                                                       |
+| --------------------- | --------------------------------------- | ------------- | ------------------------------------------------------------- |
+| `otp:{mobile}`        | keyed hash of the 6-digit OTP code      | 5 minutes     | OTP verification; one code per mobile, replaced on resend     |
+| `otp-attempts:{mobile}` | integer counter of wrong attempts     | 1 hour        | Enforce 5-attempt lockout per mobile                          |
+| `rl:{ip}:{route}`     | integer counter of requests             | per route group | Rate limiting (global, login, register, forgot, reset, etc.) |
+| `session:{id}`        | refresh-token denylist entry (`"revoked"`) | until token expiry | Revoked refresh tokens; checked on every refresh            |
+| `cache:{key}`         | any short-lived cached value            | configurable  | Rebuildable short-lived caches (e.g. category tree)          |
+
+## 8. Data ownership
+
+- **MongoDB Atlas** is the **only source of truth** for all persistent data: users, listings, categories, favourites, conversations, messages, offers, blocks, reports, notifications, contact_reveals, audit_logs, settings, email_log, refresh_tokens, password_resets.
+- **Redis** holds only ephemeral, rebuildable data: OTP codes with TTL, rate-limit counters, refresh-token denylist, short-lived caches. Losing Redis does not lose any persistent data.
+- **MongoDB Atlas Search** holds a derived, query-optimized copy of listing fields for search. It can be rebuilt from MongoDB if needed.
+- **Cloudinary** holds media (images). Image identifiers are stored in MongoDB listings; the actual image bytes live in Cloudinary.
+
+## 9. Access and privacy
 
 - Every user-facing query includes the owner or participant id. Anything else returns 404.
 - Public results include only `active`, unexpired listings from accounts in good standing.
@@ -177,14 +211,14 @@ Only the listing service writes `status`, with a guarded update on the current s
 - Staff access to conversations requires a linked report and writes an audit entry (FR-115).
 - Account deletion anonymizes the user, archives listings and removes tokens. Records needed for safety are kept per C-9.
 
-## 7. Transactions
+## 10. Transactions
 
 - Submit, approve, reject, remove: listing status, audit entry (staff actions), notification.
 - Send offer or counter: close the previous pending offer, create the offer and message, update the conversation.
 - Favourite add or remove: favourite and `favouriteCount`.
 - New conversation: conversation, first message, `enquiryCount`.
 
-## 8. Migrations and seeds
+## 11. Migrations and seeds
 
 Ordered, idempotent: `001-users-auth`, `002-categories`, `003-listings`, `004-engagement` (favourites, conversations, messages, offers, blocks), `005-trust` (reports, audit logs, contact reveals), `006-notifications-settings`.
 

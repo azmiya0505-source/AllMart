@@ -18,7 +18,7 @@
 | #    | Decision                         | Proposed default                                                                                                                                                                 | Impact if changed                                                                                                      |
 | ---- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | A-1  | **Launch market**                | **India (confirmed by owner).** `MARKET=IN`, INR, GST.                                                                                                                           | Closed.                                                                                                                |
-| A-2  | **Stack** (PRD D9)               | **TypeScript, Node.js + Express, MongoDB Atlas, Next.js (React)**                                                                                                                | Replacing MongoDB with PostgreSQL is reasonable for commerce but changes the data layer entirely.                      |
+| A-2  | **Stack** (PRD D9)               | **TypeScript, Node.js + Express, MongoDB Atlas, Redis, Next.js (React)**                                                                                                  | MongoDB remains the single source of truth; Redis is temporary and rebuildable.                                                  |
 | A-3  | **Frontend framework**           | **Next.js** (server-rendered catalog for SEO, NFR-12)                                                                                                                            | A plain React SPA is simpler to host but weak for product-page SEO and link previews.                                  |
 | A-4  | **Hosting**                      | Web: **Vercel**. API: **Render** (one container). Database: **MongoDB Atlas**.                                                                                                   | Any host that runs Node and supports HTTPS works; avoid serverless for the API because of scheduled jobs and webhooks. |
 | A-5  | **Image service**                | **Cloudinary** (signed direct uploads, CDN, resizing)                                                                                                                            | Alternative is S3-compatible storage + CDN, which needs more work.                                                     |
@@ -27,7 +27,8 @@
 | A-8  | **Error monitoring**             | **Sentry** (free tier) plus structured logs                                                                                                                                      | Without it, NFR-10 (trace failed orders) relies on logs only.                                                          |
 | A-9  | **Database tier for production** | **Paid Atlas tier with backups**                                                                                                                                                 | NFR-7 (daily backups) is not available on the free tier. This is a running cost.                                       |
 | A-10 | **Payment mismatch flag**        | Add an internal `needsAttention` marker on orders where money was captured but the order was already cancelled or expired, shown to admins in order detail and the orders filter | Small addition beyond the PRD; without it, mismatches can only be found in gateway dashboards.                         |
-| A-11 | **Admin 2FA**                    | **Not in MVP.** Strong passwords + rate limiting only.                                                                                                                           | Admin accounts are high-value; recommend adding 2FA soon after launch.                                                 |
+| A-11 | **Admin 2FA**                    | **Not in MVP.** Strong passwords + rate limiting only.                                                                                                                           | Admin accounts are high-value; recommend adding 2FA soon after launch.                                                                                                                   |
+| A-12 | **Primary database + cache**     | **MongoDB Atlas** (single source of truth for all persistent data) + **Redis** (OTP TTLs, rate limits, session/refresh-token denylist, short-lived caches). **PostgreSQL is not used.** | Team is strong in the MERN stack; flexible per-category listing attributes; Atlas Search built in for typo tolerance, filters, autocomplete. No separate search cluster. |
 
 ---
 
@@ -38,6 +39,8 @@
 - **Web app** (Next.js): renders pages, talks only to the API. Has **no database access and no payment secrets**.
 - **API** (Express): the single place for business rules, database access, payments, email, and scheduled jobs.
 - **Database**: one MongoDB cluster.
+- **Cache/temporary state**: Redis for OTPs, rate limits, sessions/refresh-token denylist, and short-lived caches.
+- **Search**: MongoDB Atlas Search for listings.
 - **Third parties**: payment gateway, image service, email provider, error monitoring.
 
 No microservices, message queues, caches, or search servers in MVP.
@@ -51,7 +54,7 @@ Browser ──HTTPS──> Web (Next.js)  ──server-to-server──┐
                                                       │
                           ┌───────────────┬───────────┼────────────┐
                           v               v           v            v
-                   Payment gateway   Cloudinary   Email API    Sentry
+                   Redis / temporary  Payment gateway   Cloudinary   Email API
                    (+ webhooks back
                     into the API)
 ```
@@ -74,7 +77,9 @@ Browser ──HTTPS──> Web (Next.js)  ──server-to-server──┐
 | Language              | **TypeScript** everywhere (strict mode)                                                                    | One language across web, API, shared validation; catches errors early.                                         |
 | Runtime               | Current Node.js LTS                                                                                        | Stable, matches PRD D9 (MERN).                                                                                 |
 | API framework         | **Express**                                                                                                | Mature, minimal, widely understood.                                                                            |
-| Database              | **MongoDB Atlas** + **Mongoose**                                                                           | Matches PRD D9; Atlas replica sets give multi-document transactions needed for stock and orders (NFR-6).       |
+| Database              | **MongoDB Atlas** + **Mongoose**                                                                           | Matches PRD D9; Atlas replica sets give multi-document transactions.                                             |
+| Cache / ephemeral state | **Redis**                                                                                              | OTP TTLs, rate limits, session and refresh-token denylist, and rebuildable short-lived caches.                    |
+| Search                | **MongoDB Atlas Search**                                                                                   | Typo tolerance, filters, autocomplete, and ranked listing results without a separate search cluster.              |
 | Validation            | **Zod** (schemas in a shared package)                                                                      | One definition of each rule used by both web forms and API.                                                    |
 | Frontend              | **Next.js (App Router) + React**                                                                           | Server rendering for catalog SEO and speed (NFR-1, NFR-12); client components for cart/checkout interactivity. |
 | Styling               | **Tailwind CSS** with DESIGN.md tokens in its theme config                                                 | Enforces token-only styling; no custom CSS sprawl.                                                             |
@@ -90,7 +95,7 @@ Browser ──HTTPS──> Web (Next.js)  ──server-to-server──┐
 | Quality               | **ESLint**, **Prettier**, TypeScript `typecheck`                                                           | Consistency.                                                                                                   |
 | Repo                  | **npm workspaces monorepo**                                                                                | Shared types and schemas, one repository, one CI.                                                              |
 
-**Dependencies not to add without approval:** Redux or other global state libraries, GraphQL, ORMs besides Mongoose, Redis, queue libraries, CSS-in-JS libraries, component kits with their own visual style, animation libraries.
+**Dependencies not to add without approval:** Redux or other global state libraries, GraphQL, additional database drivers or ORMs, queue libraries, CSS-in-JS libraries, component kits with their own visual style, animation libraries.
 
 ---
 
@@ -224,10 +229,6 @@ allmart/
 │  │  │  ├─ config/             env loading and validation (fails fast)
 │  │  │  ├─ middleware/         auth, roles, csrf, rate-limit, validate, error handler
 │  │  │  ├─ modules/
-│  │  │  │  ├─ auth/            routes, controller, service, model(s)
-│  │  │  │  ├─ users/
-│  │  │  │  ├─ addresses/
-│  │  │  │  ├─ categories/
 │  │  │  │  ├─ products/
 │  │  │  │  ├─ cart/
 │  │  │  │  ├─ orders/          includes checkout quote, state transitions
@@ -449,6 +450,7 @@ Environments never share databases, secrets, or API keys.
 | `MARKET`                                                                                           | `IN` or `AE`; selects currency, tax model, gateway, schemas |
 | `APP_BASE_URL`                                                                                     | Public site URL (used in emails and cookies)                |
 | `MONGODB_URI`                                                                                      | Database connection                                         |
+| `REDIS_URI`                                                                                        | Cache / ephemeral data store connection                     |
 | `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS`                                      | Token settings                                              |
 | `COOKIE_DOMAIN`, `COOKIE_SECURE`                                                                   | Cookie behavior                                             |
 | `PAYMENT_GATEWAY_KEY_ID`, `PAYMENT_GATEWAY_KEY_SECRET`, `PAYMENT_WEBHOOK_SECRET`                   | Gateway credentials                                         |
@@ -577,6 +579,7 @@ On every pull request: lint, typecheck, unit and integration tests, build both a
 - **Web:** Vercel project (production and preview).
 - **API:** one container instance on Render, with a health check endpoint, automatic restart, and the scheduler inside it. **Run a single instance in MVP** (simplest for jobs; jobs are still safe if more run).
 - **Database:** MongoDB Atlas production cluster in the region nearest customers (Mumbai proposed) **[verify availability]**, with backups (A-9) and network access restricted to the API.
+- **Cache:** Redis (managed, e.g. Redis Cloud or Atlas-connected Redis) for OTP TTLs, rate limits, session/refresh-token denylist, and short-lived caches. Connection string via `REDIS_URI` env var; network access restricted to the API.
 - **Domains:** single public domain; `/api/*` proxied to the API so cookies are same-origin.
 
 ### 16.3 Operations
@@ -595,7 +598,7 @@ On every pull request: lint, typecheck, unit and integration tests, build both a
 | Deployables                | Web + one API instance                  | Multiple API instances behind the host's load balancer (the API is already stateless); move jobs to a dedicated worker |
 | Jobs and email             | In-process timers, retry table          | A queue library or managed queue when volume grows                                                                     |
 | Search                     | Database text index                     | Atlas Search or Meilisearch for typo tolerance, relevance, facets                                                      |
-| Caching                    | Short page revalidation, CDN for images | Redis for hot reads and rate limiting across instances                                                                 |
+| Caching                    | Redis for OTP TTLs, rate limits, session/refresh-token denylist, short-lived caches (single instance in MVP) | Redis cluster for hot reads and distributed rate limiting across multiple API instances                                 |
 | Database                   | Single cluster                          | Read replicas, archiving of old orders                                                                                 |
 | Mobile app (PRD D3)        | Not built                               | Reuse the same API; add token-based auth for native clients alongside cookies                                          |
 | Couriers                   | Manual tracking entry                   | Courier API integration and automated status updates                                                                   |

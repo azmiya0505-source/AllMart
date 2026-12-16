@@ -8,7 +8,7 @@
 
 | #    | Decision            | Proposed default                                                                                                                                                                                                       |
 | ---- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DP-1 | Hosting             | Web on Vercel, API on one Render instance, MongoDB Atlas (paid tier with backups for production)                                                                                                                       |
+| DP-1 | Hosting             | Web on Vercel, API on one Render instance, MongoDB Atlas (paid tier with backups for production), Redis (managed, for OTP TTLs, rate limits, session denylist, short-lived caches)                                                                                                                                                                                                                                                                      |
 | DP-2 | Chat WebSocket path | **Direct to the API on a subdomain** (for example `api.example.com`). Rewrites on the web host usually do not carry WebSocket connections, so the "same-origin proxy" from the old architecture will not work for chat |
 | DP-3 | Cookie scope        | Cookies set for the parent domain so both `www` and `api` subdomains receive them; strict origin checks on the API                                                                                                     |
 | DP-4 | API instances       | One in Phase 1 (in-memory rate limiter and in-process jobs)                                                                                                                                                            |
@@ -52,7 +52,7 @@ Command names follow the foundation's scripts and must be confirmed against the 
 
 Names only. Secrets go in the host's secret store, never in the repository or browser.
 
-**API:** `NODE_ENV`, `PORT`, `MARKET`, `APP_BASE_URL`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `LOG_LEVEL`, `MONGODB_URI` (secret), `MONGODB_MIGRATION_URI` (secret, deploy step only), `JWT_ACCESS_SECRET` (secret), `JWT_ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `OTP_HASH_SECRET` (secret), `SMS_PROVIDER`, `SMS_AUTH_KEY` (secret), `SMS_SENDER_ID`, `SMS_OTP_TEMPLATE_ID`, `SMS_DAILY_CAP`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (secret), `CLOUDINARY_UPLOAD_FOLDER`, `EMAIL_API_KEY` (secret), `EMAIL_FROM`, `SENTRY_DSN`, `SEED_SUPER_ADMIN_EMAIL` and `SEED_SUPER_ADMIN_PASSWORD` (secrets, seed command only).
+**API:** `NODE_ENV`, `PORT`, `MARKET`, `APP_BASE_URL`, `ALLOWED_ORIGINS`, `TRUST_PROXY`, `LOG_LEVEL`, `MONGODB_URI` (secret), `REDIS_URI` (secret), `MONGODB_MIGRATION_URI` (secret, deploy step only), `JWT_ACCESS_SECRET` (secret), `JWT_ACCESS_TTL_MIN`, `REFRESH_TTL_DAYS`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `OTP_HASH_SECRET` (secret), `SMS_PROVIDER`, `SMS_AUTH_KEY` (secret), `SMS_SENDER_ID`, `SMS_OTP_TEMPLATE_ID`, `SMS_DAILY_CAP`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (secret), `CLOUDINARY_UPLOAD_FOLDER`, `EMAIL_API_KEY` (secret), `EMAIL_FROM`, `SENTRY_DSN`, `SEED_SUPER_ADMIN_EMAIL` and `SEED_SUPER_ADMIN_PASSWORD` (secrets, seed command only).
 
 **Web:** `API_INTERNAL_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SENTRY_DSN`. No secret may use the `NEXT_PUBLIC_` prefix.
 
@@ -65,7 +65,7 @@ Production must refuse to start with `SMS_PROVIDER=dev`, a missing secret, or a 
 - The WebSocket handshake checks the session cookie and the `Origin` header.
 - CSP allows only the app, the image CDN and the API origin. Any new external origin needs approval.
 
-## 7. Database and migrations
+## 7. Database and cache
 
 1. Take a backup (or confirm the latest snapshot) before deploying.
 2. Run migrations with the migration credential, as a deploy step before the API accepts traffic.
@@ -74,10 +74,12 @@ Production must refuse to start with `SMS_PROVIDER=dev`, a missing secret, or a 
 5. Confirm the geospatial and text indexes exist after migration 003.
 6. Seeds: run the super-admin seed once by explicit command; never run demo data in production.
 7. Do not drop or reset any existing data. A rollback means redeploying the previous build, not restoring the database, unless data was damaged.
+8. Redis is provisioned separately (managed service); the API connects via `REDIS_URI`. Redis data is ephemeral and rebuildable — no backup or migration needed for Redis itself.
 
 ## 8. External services to have ready
 
 - MongoDB Atlas (paid tier, backups, access list limited to the API host)
+- Redis (managed instance, access list limited to the API host)
 - SMS provider with DLT registration approved (the slowest item; start early)
 - Email provider with the sending domain verified (DNS records)
 - Cloudinary account and upload folder
