@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import type { FooterLinkGroupConfig } from '../../lib/footer-data';
+import { useOptionalAuthPreview } from '../header/auth-preview-context';
 
 export interface FooterLinkGroupProps {
   group: FooterLinkGroupConfig;
@@ -20,6 +21,8 @@ export function FooterLinkGroup({ group, className }: FooterLinkGroupProps) {
   const pathname = usePathname();
   const tFooter = useTranslations('footer');
   const tCategories = useTranslations('categories');
+  const sharedAuth = useOptionalAuthPreview();
+  const isLoggedIn = sharedAuth?.isLoggedIn ?? false;
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
 
@@ -61,12 +64,16 @@ export function FooterLinkGroup({ group, className }: FooterLinkGroupProps) {
               item.kind === 'category'
                 ? `${group.id}-${item.slug}`
                 : `${group.id}-${item.labelKey}`;
-            const isActive = pathname === item.href;
+            const href =
+              item.kind === 'link' && item.labelKey === 'postAnItem' && !isLoggedIn
+                ? '/register'
+                : item.href;
+            const isActive = pathname === href;
 
             return (
               <li key={itemKey}>
                 <Link
-                  href={item.href}
+                  href={href}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'inline-flex min-h-11 w-full items-center rounded-sm text-body-sm transition-colors duration-150 desktop:min-h-9',

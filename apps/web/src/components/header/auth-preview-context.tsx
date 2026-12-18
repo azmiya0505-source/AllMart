@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import {
   DEFAULT_LOCATION,
   INITIAL_FAVOURITES_COUNT,
@@ -11,6 +19,43 @@ import {
   type MockNotification,
   type MockUser,
 } from '../../lib/mock-header-data';
+
+// TODO: remove when real auth session is wired
+const AUTH_PREVIEW_STORAGE_KEY = 'allmart_preview_logged_in';
+const AUTH_PREVIEW_CHANGE_EVENT = 'allmart-auth-preview-change';
+
+function readStoredLoggedIn(fallback: boolean): boolean {
+  try {
+    const stored = window.sessionStorage.getItem(AUTH_PREVIEW_STORAGE_KEY);
+    if (stored === 'true') {
+      return true;
+    }
+    if (stored === 'false') {
+      return false;
+    }
+  } catch {
+    // Ignore storage failures (e.g. private browsing / restricted storage).
+  }
+  return fallback;
+}
+
+function writeStoredLoggedIn(next: boolean): void {
+  try {
+    window.sessionStorage.setItem(AUTH_PREVIEW_STORAGE_KEY, String(next));
+    window.dispatchEvent(new Event(AUTH_PREVIEW_CHANGE_EVENT));
+  } catch {
+    // Ignore storage failures (e.g. private browsing / restricted storage).
+  }
+}
+
+function subscribeAuthPreview(onStoreChange: () => void): () => void {
+  window.addEventListener(AUTH_PREVIEW_CHANGE_EVENT, onStoreChange);
+  window.addEventListener('storage', onStoreChange);
+  return () => {
+    window.removeEventListener(AUTH_PREVIEW_CHANGE_EVENT, onStoreChange);
+    window.removeEventListener('storage', onStoreChange);
+  };
+}
 
 export interface AuthPreviewState {
   isLoggedIn: boolean;
@@ -33,18 +78,25 @@ const AuthPreviewContext = createContext<AuthPreviewState | null>(null);
 
 export interface AuthPreviewProviderProps {
   children: ReactNode;
-  /** Optional initial auth state so callers or tests can start logged in or logged out. */
+  /** Optional initial auth state so callers or tests can start logged out (default) or logged in. */
   initialLoggedIn?: boolean;
 }
 
 /**
  * Lightweight client state provider for Header auth, India location, and unread badge previews.
+ * TODO: remove when real auth session is wired.
  */
 export function AuthPreviewProvider({
   children,
-  initialLoggedIn = true,
+  initialLoggedIn = false,
 }: AuthPreviewProviderProps) {
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(initialLoggedIn);
+  // Read sessionStorage only after hydration via useSyncExternalStore to prevent SSR mismatch.
+  const isLoggedIn = useSyncExternalStore(
+    subscribeAuthPreview,
+    () => readStoredLoggedIn(initialLoggedIn),
+    () => initialLoggedIn,
+  );
+
   const [location, setLocation] = useState<IndiaLocationOption>(DEFAULT_LOCATION);
   const [notifications, setNotifications] = useState<readonly MockNotification[]>(
     INITIAL_MOCK_NOTIFICATIONS,
@@ -54,8 +106,17 @@ export function AuthPreviewProvider({
   );
   const [favouritesCount, setFavouritesCount] = useState<number>(INITIAL_FAVOURITES_COUNT);
 
-  const loginMock = useCallback(() => setIsLoggedIn(true), []);
-  const logoutMock = useCallback(() => setIsLoggedIn(false), []);
+  const setLoggedIn = useCallback((next: boolean) => {
+    writeStoredLoggedIn(next);
+  }, []);
+
+  const loginMock = useCallback(() => {
+    writeStoredLoggedIn(true);
+  }, []);
+
+  const logoutMock = useCallback(() => {
+    writeStoredLoggedIn(false);
+  }, []);
 
   const markNotificationRead = useCallback((id: string) => {
     setNotifications((prev) =>
@@ -87,7 +148,7 @@ export function AuthPreviewProvider({
       unreadNotificationsCount,
       unreadMessagesCount: isLoggedIn ? unreadMessagesCount : 0,
       favouritesCount: isLoggedIn ? favouritesCount : 0,
-      setLoggedIn: setIsLoggedIn,
+      setLoggedIn,
       loginMock,
       logoutMock,
       setLocation,
@@ -102,6 +163,7 @@ export function AuthPreviewProvider({
       unreadNotificationsCount,
       unreadMessagesCount,
       favouritesCount,
+      setLoggedIn,
       loginMock,
       logoutMock,
       markNotificationRead,

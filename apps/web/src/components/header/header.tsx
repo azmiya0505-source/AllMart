@@ -37,7 +37,7 @@ export interface HeaderProps {
  * Reusable sticky site header for the AllMart user-to-user marketplace.
  * Adapts across desktop, tablet, and mobile viewports using DESIGN.md tokens.
  */
-export function Header({ initialLoggedIn = true }: HeaderProps) {
+export function Header({ initialLoggedIn = false }: HeaderProps) {
   const pathname = usePathname();
   const tHeader = useTranslations('header');
   const tCategories = useTranslations('categories');
@@ -266,7 +266,7 @@ export function Header({ initialLoggedIn = true }: HeaderProps) {
 
           {/* Primary marketplace CTA: Sell / Post an item */}
           <Link
-            href="/sell"
+            href={isLoggedIn ? '/sell' : '/register'}
             aria-label={tHeader('sellAriaLabel')}
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-primary px-2.5 text-body-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover active:bg-primary-hover tablet:gap-1.5 tablet:px-3 desktop:px-4"
           >

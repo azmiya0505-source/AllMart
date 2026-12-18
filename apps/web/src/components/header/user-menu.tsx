@@ -22,7 +22,7 @@ export function UserMenu({ isLoggedIn, user, onLogout }: UserMenuProps) {
   if (!isLoggedIn || user === null) {
     return (
       <Link
-        href="/login"
+        href="/register"
         className="inline-flex min-h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-border-strong bg-surface px-3 text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle active:bg-subtle desktop:px-3.5"
       >
         {tHeader('loginSignUp')}

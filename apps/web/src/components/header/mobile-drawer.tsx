@@ -109,7 +109,7 @@ export function MobileDrawer({
 
             {/* Primary marketplace action */}
             <Link
-              href="/sell"
+              href={isLoggedIn ? '/sell' : '/register'}
               onClick={closeDrawer}
               className="mb-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 text-body-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover"
             >
@@ -216,22 +216,13 @@ export function MobileDrawer({
                 </>
               ) : (
                 <div className="flex flex-col gap-2">
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href="/login"
-                      onClick={closeDrawer}
-                      className="inline-flex min-h-11 items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-center text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
-                    >
-                      {tHeader('login')}
-                    </Link>
-                    <Link
-                      href="/register"
-                      onClick={closeDrawer}
-                      className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary-subtle px-3 text-center text-body-sm font-medium text-primary transition-colors duration-150 hover:bg-border"
-                    >
-                      {tHeader('signUp')}
-                    </Link>
-                  </div>
+                  <Link
+                    href="/register"
+                    onClick={closeDrawer}
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-center text-body-sm font-medium text-ink transition-colors duration-150 hover:bg-subtle"
+                  >
+                    {tHeader('loginSignUp')}
+                  </Link>
                   <DrawerNavLink
                     href="/favourites"
                     icon={<Heart className="size-4 text-muted" aria-hidden="true" />}

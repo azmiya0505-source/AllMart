@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           >
             {tCommon('skipToContent')}
           </a>
-          <AuthPreviewProvider initialLoggedIn>
+          <AuthPreviewProvider>
             <Header />
             <main id="main-content" tabIndex={-1} className="flex-1 py-6">
               <Container>{children}</Container>

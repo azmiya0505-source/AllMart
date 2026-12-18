@@ -85,7 +85,7 @@ export function NotificationsMenu({
               <p>{tHeader('notificationsSignInHint')}</p>
               <DropdownMenu.Item asChild>
                 <Link
-                  href="/login"
+                  href="/register"
                   className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-body-sm font-medium text-on-primary transition-colors duration-150 hover:bg-primary-hover"
                 >
                   {tHeader('loginSignUp')}
