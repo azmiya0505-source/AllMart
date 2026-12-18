@@ -221,6 +221,9 @@ export const kn: AppMessages = {
         termsRequired: 'ಮುಂದುವರಿಯಲು ಬಳಕೆಯ ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಒಪ್ಪಿಕೊಳ್ಳಿ.',
         otpIncomplete: 'ಪರಿಶೀಲನಾ ಕೋಡ್‌ನ ಎಲ್ಲಾ 6 ಅಂಕಿಗಳನ್ನು ನಮೂದಿಸಿ.',
       },
+      otpExpired: 'The verification code has expired. Request a new code.',
+      serverError: 'Something went wrong.',
+      resendFailed: 'Failed to resend code.',
     },
   },
 };

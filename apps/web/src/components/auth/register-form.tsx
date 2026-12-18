@@ -8,8 +8,6 @@ import { cn } from '../../lib/cn';
 import {
   DISPLAY_NAME_MAX,
   INDIAN_MOBILE_LENGTH,
-  MOCK_EXISTING_MOBILE,
-  MOCK_VALID_OTP,
   normalizeIndianMobile,
   OTP_EXPIRY_MINUTES,
   OTP_LENGTH,
@@ -42,12 +40,6 @@ const INITIAL_VALUES: RegisterFormValues = {
   password: '',
   termsAccepted: false,
 };
-
-function waitSimulatedNetwork(ms = 650): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-}
 
 function setFieldError(
   prev: RegisterFieldErrors,
@@ -214,13 +206,21 @@ export function RegisterForm() {
 
     setIsSubmitting(true);
     try {
-      // TODO(api): Replace simulated delay with POST /api/v1/auth/register + POST /api/v1/auth/otp/request.
-      await waitSimulatedNetwork();
+      const response = await fetch('/api/auth/register/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
 
-      const normalizedMobile = normalizeIndianMobile(values.mobile);
-      if (normalizedMobile === MOCK_EXISTING_MOBILE) {
-        setIsDuplicateMobileError(true);
-        mobileRef.current?.focus();
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 409 && data.error?.code === 'ALREADY_EXISTS') {
+          setIsDuplicateMobileError(true);
+          mobileRef.current?.focus();
+          return;
+        }
+        setOtpErrorMessage(data.error?.message || tRegister('serverError'));
         return;
       }
 
@@ -228,9 +228,11 @@ export function RegisterForm() {
       setOtpErrorMessage(null);
       setOtpStatusNotice(null);
       setRemainingAttempts(OTP_MAX_ATTEMPTS);
-      setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+      setResendCooldown(data.resendAfter ?? OTP_RESEND_COOLDOWN_SECONDS);
       setResendCount(0);
       setStep('otp');
+    } catch {
+      setOtpErrorMessage(tRegister('serverError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -252,21 +254,34 @@ export function RegisterForm() {
     setOtpErrorMessage(null);
     setIsSubmitting(true);
     try {
-      // TODO(api): Replace mock OTP check with POST /api/v1/auth/otp/verify.
-      await waitSimulatedNetwork();
+      const normalizedMobile = normalizeIndianMobile(values.mobile);
+      const response = await fetch('/api/auth/register/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: normalizedMobile, otp: otpCode }),
+      });
 
-      if (otpCode === MOCK_VALID_OTP) {
-        setStep('success');
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 429 && data.error?.code === 'RATE_LIMITED') {
+          setRemainingAttempts(0);
+          setOtpErrorMessage(tRegister('otpLockedError'));
+          return;
+        }
+        if (response.status === 400 && data.error?.code === 'OTP_EXPIRED') {
+          setOtpErrorMessage(tRegister('otpExpired'));
+          return;
+        }
+        setOtpErrorMessage(data.error?.message || tRegister('serverError'));
+        const nextRemaining = Math.max(0, remainingAttempts - 1);
+        setRemainingAttempts(nextRemaining);
         return;
       }
 
-      const nextRemaining = Math.max(0, remainingAttempts - 1);
-      setRemainingAttempts(nextRemaining);
-      setOtpErrorMessage(
-        nextRemaining === 0
-          ? tRegister('otpLockedError')
-          : tRegister('otpIncorrectWithAttempts', { remaining: nextRemaining }),
-      );
+      setStep('success');
+    } catch {
+      setOtpErrorMessage(tRegister('serverError'));
     } finally {
       setIsSubmitting(false);
     }
@@ -286,16 +301,33 @@ export function RegisterForm() {
     setOtpErrorMessage(null);
     setOtpStatusNotice(null);
     try {
-      // TODO(api): Replace mock resend with POST /api/v1/auth/otp/request.
-      await waitSimulatedNetwork(500);
+      const normalizedMobile = normalizeIndianMobile(values.mobile);
+      const response = await fetch('/api/auth/otp/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: normalizedMobile }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 429 && data.error?.code === 'RATE_LIMITED') {
+          setOtpErrorMessage(tRegister('resendHourlyLimitReached'));
+          return;
+        }
+        setOtpErrorMessage(data.error?.message || tRegister('resendFailed'));
+        return;
+      }
 
       setOtpCode('');
       setRemainingAttempts(OTP_MAX_ATTEMPTS);
-      setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+      setResendCooldown(data.resendAfter ?? OTP_RESEND_COOLDOWN_SECONDS);
       setResendCount((prev) => prev + 1);
       setOtpStatusNotice(
         tRegister('resendSentNotice', { mobile: normalizeIndianMobile(values.mobile) }),
       );
+    } catch {
+      setOtpErrorMessage(tRegister('resendFailed'));
     } finally {
       setIsResendingOtp(false);
     }

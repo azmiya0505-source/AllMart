@@ -13,14 +13,10 @@ export const PASSWORD_MIN_LENGTH = 8;
 export const PASSWORD_MAX_LENGTH = 128;
 
 export const OTP_LENGTH = 6;
-export const OTP_RESEND_COOLDOWN_SECONDS = 60;
+export const OTP_RESEND_COOLDOWN_SECONDS = 30;
 export const OTP_MAX_ATTEMPTS = 5;
 export const OTP_MAX_RESENDS_PER_HOUR = 5;
 export const OTP_EXPIRY_MINUTES = 5;
-
-// TODO(api): Remove mock preview constants when wiring POST /api/v1/auth/register and /auth/otp/verify.
-export const MOCK_EXISTING_MOBILE = '9999999999';
-export const MOCK_VALID_OTP = '123456';
 
 export type RegisterFieldName = 'fullName' | 'mobile' | 'email' | 'password' | 'termsAccepted';
 

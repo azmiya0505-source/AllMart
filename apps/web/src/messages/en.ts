@@ -223,6 +223,9 @@ export const en = {
         termsRequired: 'Accept the Terms of Use and Privacy Policy to continue.',
         otpIncomplete: 'Enter all 6 digits of the verification code.',
       },
+      otpExpired: 'The verification code has expired. Request a new code.',
+      serverError: 'Something went wrong.',
+      resendFailed: 'Failed to resend code.',
     },
   },
 } as const;
