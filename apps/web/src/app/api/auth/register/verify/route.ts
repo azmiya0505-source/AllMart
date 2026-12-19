@@ -50,16 +50,16 @@ export async function POST(request: Request): Promise<Response> {
       return errorResponse('RATE_LIMITED', 'Too many wrong attempts. Request a new code to continue.', 429);
     }
 
-    const storedHash = await redis.get(`otp:${normalizedMobile}`);
+    const storedHash = await redis.get<string>(`otp:${normalizedMobile}`);
     if (!storedHash) {
       return errorResponse('OTP_EXPIRED', 'The verification code has expired. Request a new code.', 400);
     }
 
-    const valid = compareOtp(otp as string, storedHash);
+    const valid = compareOtp(otp as string, String(storedHash));
 
     if (!valid) {
       const nextAttempts = attempts + 1;
-      await redis.set(attemptsKey, String(nextAttempts), 'EX', OTP_ATTEMPTS_TTL_SECONDS);
+      await redis.set(attemptsKey, String(nextAttempts), { ex: OTP_ATTEMPTS_TTL_SECONDS });
       const remaining = Math.max(0, OTP_MAX_ATTEMPTS - nextAttempts);
       if (remaining === 0) {
         return errorResponse('RATE_LIMITED', 'Too many wrong attempts. Request a new code to continue.', 429);
@@ -69,12 +69,12 @@ export async function POST(request: Request): Promise<Response> {
 
     await redis.del(`otp:${normalizedMobile}`, attemptsKey, `otp-cooldown:${normalizedMobile}`, `otp-resends:${normalizedMobile}`);
 
-    const signupRaw = await redis.get(`signup:${normalizedMobile}`);
+    const signupRaw = await redis.get<unknown>(`signup:${normalizedMobile}`);
     if (!signupRaw) {
       return errorResponse('OTP_EXPIRED', 'The registration session has expired. Start again.', 400);
     }
 
-    const signup = JSON.parse(signupRaw) as {
+    const signup = (typeof signupRaw === 'string' ? JSON.parse(signupRaw) : signupRaw) as {
       fullName: string;
       mobile: string;
       email?: string;

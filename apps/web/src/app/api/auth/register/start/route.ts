@@ -134,11 +134,13 @@ export async function POST(request: Request): Promise<Response> {
     if (typeof email === 'string' && email.length > 0) {
       signupData.email = email;
     }
-    await redis.set(`signup:${normalizedMobile}`, JSON.stringify(signupData), 'EX', OTP_TTL_SECONDS);
+    await redis.set(`signup:${normalizedMobile}`, JSON.stringify(signupData), {
+      ex: OTP_TTL_SECONDS,
+    });
 
     const otp = generateOtp();
     const otpHash = hashOtp(otp);
-    await redis.set(`otp:${normalizedMobile}`, otpHash, 'EX', OTP_TTL_SECONDS);
+    await redis.set(`otp:${normalizedMobile}`, otpHash, { ex: OTP_TTL_SECONDS });
 
     const smsProvider = getSmsProvider();
     await smsProvider.sendOtp(phone, otp);

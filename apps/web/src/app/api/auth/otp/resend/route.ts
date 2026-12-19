@@ -68,11 +68,11 @@ export async function POST(request: Request): Promise<Response> {
 
     const otp = generateOtp();
     const otpHash = hashOtp(otp);
-    await redis.set(`otp:${normalizedMobile}`, otpHash, 'EX', OTP_TTL_SECONDS);
+    await redis.set(`otp:${normalizedMobile}`, otpHash, { ex: OTP_TTL_SECONDS });
     await redis.expire(`signup:${normalizedMobile}`, OTP_TTL_SECONDS);
     await redis.incr(`otp-resends:${normalizedMobile}`);
     await redis.expire(`otp-resends:${normalizedMobile}`, RATE_LIMIT_TTL_SECONDS);
-    await redis.set(cooldownKey, '1', 'EX', RESEND_COOLDOWN_SECONDS);
+    await redis.set(cooldownKey, '1', { ex: RESEND_COOLDOWN_SECONDS });
 
     const smsProvider = getSmsProvider();
     await smsProvider.sendOtp(phone, otp);

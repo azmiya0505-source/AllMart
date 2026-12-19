@@ -1,29 +1,28 @@
-import Redis from 'ioredis';
-import type { Redis as RedisClientType } from 'ioredis';
+import { Redis } from '@upstash/redis';
 
-let redis: RedisClientType | null = null;
+let redisClient: Redis | null = null;
 
-export function getRedis(): RedisClientType {
-  if (redis) {
-    return redis;
+/**
+ * Returns a singleton @upstash/redis REST client configured from
+ * UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN (with KV_REST_API_* fallback).
+ */
+export function getRedis(): Redis {
+  if (redisClient !== null) {
+    return redisClient;
   }
 
-  const url = process.env.REDIS_URL;
-  if (!url) {
-    throw new Error('REDIS_URL is not set');
+  const url = process.env['UPSTASH_REDIS_REST_URL'] ?? process.env['KV_REST_API_URL'];
+  const token = process.env['UPSTASH_REDIS_REST_TOKEN'] ?? process.env['KV_REST_API_TOKEN'];
+
+  if (!url || !token) {
+    throw new Error('UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set');
   }
 
-  redis = new Redis(url, {
-    maxRetriesPerRequest: 1,
-    lazyConnect: true,
-  });
-
-  return redis;
+  redisClient = Redis.fromEnv();
+  return redisClient;
 }
 
 export async function redisDisconnect(): Promise<void> {
-  if (redis) {
-    await redis.quit().catch(() => {});
-    redis = null;
-  }
+  // Upstash Redis uses stateless HTTP/REST requests; no persistent connection to close.
+  redisClient = null;
 }
